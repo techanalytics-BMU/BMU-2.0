@@ -96,6 +96,10 @@ const SERENO = '/images/work/sereno-dental'; // full-length screenshots of the S
 const SERENO_SITE = 'https://dental-clinic-4s9g.vercel.app/';
 const ASCEND = '/images/work/ascend'; // the Ascend Real Estate concept site, each distinct screen of its scroll
 const ASCEND_SITE = 'https://real-estate-six-roan-47.vercel.app/';
+const LEXORA = '/images/work/lexora'; // the Lexora law firm concept site
+const LEXORA_SITE = 'https://law-firm-gamma-eight.vercel.app/';
+const AURELIA = '/images/work/aurelia'; // the Aurelia fine jewellery concept site
+const AURELIA_SITE = 'https://jewellery-2vyt.vercel.app/';
 
 const EARTHELLA = '/images/work/earthella-nuts'; // logo and packaging posters
 const SHARAVATI = '/images/work/sharavati'; // logo and juice pouch posters
@@ -127,6 +131,8 @@ export const clientGradients: Record<string, string> = {
   Sharavati: 'linear-gradient(160deg, #e8771f, #c2185b 50%, #5b2a86)',
   'Sereno Dental': 'linear-gradient(160deg, #8fa9d6, #2a3a5c 60%, #12182a)',
   'Ascend Real Estate': 'linear-gradient(160deg, #1d3a63, #0e1c33 55%, #1a120a)',
+  Lexora: 'linear-gradient(160deg, #8a7550, #3a2f22 55%, #15120e)',
+  Aurelia: 'linear-gradient(160deg, #6e1f2c, #2a0f16 50%, #10291f)',
 };
 export const FALLBACK_GRADIENT = 'linear-gradient(160deg, #4a5a3a, #161a12)';
 
@@ -351,6 +357,49 @@ export const workProjects: WorkProject[] = [
     services: ['Design', 'Development'],
     link: ASCEND_SITE,
   },
+  // Concept sites (no client yet) – one page each: Lexora 1440 × 6382, Aurelia 1440 × 8134
+  {
+    id: 'lexora-website',
+    category: 'websites',
+    client: 'Lexora',
+    title: 'Law firm website · Concept',
+    media: [
+      {
+        image: `${LEXORA}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'law-firm-gamma-eight.vercel.app',
+          pages: [{ path: '/', image: `${LEXORA}/desktop-home.webp`, width: 1440, height: 6382 }],
+        },
+        alt: 'The Lexora law firm website scrolling from its Lady Justice hero through the partners, how a case runs, past victories, client reviews and a consultation form',
+      },
+    ],
+    summary:
+      'A calm, trustworthy site for a partner-led law firm: the team, how a case runs and a consultation form.',
+    services: ['Design', 'Development'],
+    link: LEXORA_SITE,
+  },
+  {
+    id: 'aurelia-website',
+    category: 'websites',
+    client: 'Aurelia',
+    title: 'Fine jewellery website · Concept',
+    media: [
+      {
+        image: `${AURELIA}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'jewellery-2vyt.vercel.app',
+          pages: [{ path: '/', image: `${AURELIA}/desktop-home.webp`, width: 1440, height: 8134 }],
+        },
+        alt: 'The Aurelia jewellery website scrolling through its collections, bridal story, best-sellers, offers, the bespoke journey and testimonials',
+      },
+    ],
+    summary:
+      'A rich one-page store for fine jewellery: collections, best-sellers and a bespoke design journey, in a luxe palette.',
+    services: ['Design', 'Development'],
+    link: AURELIA_SITE,
+  },
   {
     id: 'stellar-23-resorts-website',
     category: 'websites',
@@ -546,6 +595,49 @@ export const workProjects: WorkProject[] = [
       'Full-screen moments sized for the phone, with a clear path from first look to booking a free consultation.',
     services: ['UI/UX', 'Mobile design'],
     link: ASCEND_SITE,
+  },
+  // The same concept sites on a phone – Lexora 600 × 11398, Aurelia 600 × 15823
+  {
+    id: 'lexora-mobile',
+    category: 'ui-ux',
+    client: 'Lexora',
+    title: 'Mobile law firm experience · Concept',
+    media: [
+      {
+        image: `${LEXORA}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'law-firm-gamma-eight.vercel.app',
+          pages: [{ path: '/', image: `${LEXORA}/mobile-home.webp`, width: 600, height: 11398 }],
+        },
+        alt: 'The Lexora law firm website on a phone, scrolling through the partners, the four steps of a case, client reviews and the consultation form',
+      },
+    ],
+    summary:
+      'Built for the phone: every step from first call to final word is clear, and the consultation form is a thumb away.',
+    services: ['UI/UX', 'Mobile design'],
+    link: LEXORA_SITE,
+  },
+  {
+    id: 'aurelia-mobile',
+    category: 'ui-ux',
+    client: 'Aurelia',
+    title: 'Mobile jewellery shopping · Concept',
+    media: [
+      {
+        image: `${AURELIA}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'jewellery-2vyt.vercel.app',
+          pages: [{ path: '/', image: `${AURELIA}/mobile-home.webp`, width: 600, height: 15823 }],
+        },
+        alt: 'The Aurelia jewellery website on a phone, scrolling through collections, best-sellers, offers, the bespoke journey and FAQs',
+      },
+    ],
+    summary:
+      'Collections, offers and the bespoke journey stacked for easy scrolling, from first look to designing your own piece.',
+    services: ['UI/UX', 'Mobile design'],
+    link: AURELIA_SITE,
   },
   {
     id: 'stellar-23-resorts-mobile',
