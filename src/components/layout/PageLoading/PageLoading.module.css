@@ -1,0 +1,107 @@
+/* Loading placeholder for the website – lines up with the pages' gutters, under the floating navbar.
+   At least one screen tall, so the footer doesn't jump up while the page loads. */
+.page {
+  display: grid;
+  align-content: start;
+  gap: clamp(40px, 6vw, 72px);
+  min-height: 100svh;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: calc(var(--navbar-height) + var(--navbar-offset) + clamp(48px, 8vw, 96px)) var(--page-gutter)
+    var(--space-8);
+}
+
+.hero {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+}
+
+/* Every shape: dark glass with a slow light sweep */
+.block {
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0) 30%,
+      rgba(255, 255, 255, 0.06) 50%,
+      rgba(255, 255, 255, 0) 70%
+    )
+    0 0 / 250% 100% no-repeat,
+    rgba(255, 255, 255, 0.045);
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.heading {
+  width: 100%;
+  height: clamp(40px, 5vw, 72px);
+}
+
+.headingShort {
+  width: 62%;
+  height: clamp(40px, 5vw, 72px);
+  margin-bottom: 12px;
+}
+
+.line {
+  width: 70%;
+  height: 16px;
+  border-radius: var(--radius-pill);
+}
+
+.lineShort {
+  width: 48%;
+  height: 16px;
+  border-radius: var(--radius-pill);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  height: clamp(200px, 22vw, 300px);
+  border-radius: 20px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+/* Devices set to reduce motion: still shapes, no sweep */
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+  }
+}
+
+/* Phones: one card under another (two are enough to fill the screen) */
+@media (max-width: 720px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .card:nth-child(3) {
+    display: none;
+  }
+
+  .line,
+  .lineShort {
+    width: 90%;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
