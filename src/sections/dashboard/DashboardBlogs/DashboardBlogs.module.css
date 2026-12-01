@@ -23,7 +23,89 @@ a.title:hover {
   color: var(--color-accent);
 }
 
+/* Recycle bin + New post, side by side in the page header */
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.binLink {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.binLink:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: var(--color-text);
+}
+
+.binLink:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Recycle bin: "Delete all permanently" – red, like every delete */
+.binDanger {
+  border-color: rgba(240, 126, 130, 0.4);
+  background: rgba(240, 126, 130, 0.06);
+  color: #f6b3b5;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.binDanger:hover {
+  border-color: rgba(240, 126, 130, 0.7);
+  background: rgba(240, 126, 130, 0.12);
+  color: #f6b3b5;
+}
+
+/* Recycle bin: a red line when something couldn't be done */
+.binError {
+  padding: 12px 16px;
+  border: 1px solid rgba(240, 126, 130, 0.4);
+  border-radius: 12px;
+  background: rgba(240, 126, 130, 0.08);
+  color: #f6b3b5;
+  font-size: var(--font-size-sm);
+}
+
+/* Blog list: the whole row opens the post */
+.clickRow {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.clickRow:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.binCount {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(240, 126, 130, 0.18);
+  color: #f6b3b5;
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
 .newPost {
+  display: inline-flex;
+  align-items: center;
   height: 40px;
   padding: 0 18px;
   border: 1px solid rgba(226, 248, 186, 0.6);

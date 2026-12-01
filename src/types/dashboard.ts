@@ -68,7 +68,8 @@ export type DashboardBlogsContent = {
   view: string; // admins and managers
   preview: string;
   viewOnSite: string;
-  delete: string; // drafts, SEO writer
+  untitled: string; // a post with no title yet
+  delete: string; // drafts, SEO writer – moves them to the Recycle bin
   deleteTitle: string;
   deleteConfirm: string; // {title} is replaced
   deleting: string;
@@ -76,12 +77,43 @@ export type DashboardBlogsContent = {
   deleted: { title: string; message: string; ok: string }; // the ✓ popup after deleting
   previewBar: string;
   backToEditor: string;
+  binLink: string; // the button to the Recycle bin, with its count
+  bin: {
+    heading: string;
+    description: string;
+    back: string;
+    empty: string;
+    columns: { title: string; deleted: string; left: string; actions: string };
+    daysLeft: string; // 'in {days} days'
+    oneDayLeft: string;
+    lastDay: string;
+    restore: string;
+    restoreTitle: string;
+    restoreConfirm: string; // {title} is replaced
+    restoring: string;
+    cancel: string;
+    deleteForever: string;
+    deleteForeverTitle: string;
+    deleteForeverConfirm: string; // {title} is replaced
+    deleteAll: string;
+    deleteAllTitle: string;
+    deleteAllConfirm: string; // {posts} is replaced
+    deleteButton: string;
+    deleting: string;
+    failed: string;
+    done: {
+      ok: string;
+      one: { title: string; message: string }; // {title}
+      all: { title: string; message: string }; // {posts}
+    };
+  };
 };
 
 // ---------- The blog editor (src/data/dashboard/dashboardBlogEditor.ts) ----------
 
 export type DashboardBlogEditorContent = {
   back: string;
+  untitled: string; // a post with no title yet
   status: { draft: string; published: string; scheduled: string };
   saving: string;
   saved: string;

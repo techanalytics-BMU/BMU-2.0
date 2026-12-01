@@ -1,8 +1,9 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { canWriteBlog, getProfile } from '@/lib/auth/session';
+import { deleteFromBin } from '@/lib/blog/bin';
+import { BIN_DAYS, binCutoff } from '@/lib/blog/posts';
 import { missingEssentials } from '@/lib/blog/seo';
 import { readMinutes, SLUG } from '@/lib/blog/text';
 import { createClient } from '@/lib/supabase/server';
@@ -53,6 +54,7 @@ function refreshSite(slug: string) {
   revalidatePath('/blog/rss.xml');
   revalidatePath('/sitemap/pages.xml');
   revalidatePath('/dashboard/blogs');
+  revalidatePath('/dashboard/blogs/bin');
 }
 
 // ---------- Cleaning what the editor sends ----------
@@ -164,53 +166,48 @@ function clean(input: PostInput) {
 
 // ---------- Actions ----------
 
-/** "New post": an empty draft, then straight into the editor */
-export async function createPost() {
-  const profile = await writer();
-  if (!profile) return;
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from('blog_posts')
-    .insert({
-      title: 'Untitled post',
-      slug: `draft-${Date.now().toString(36)}`,
-      author_name: 'BMU Team',
-      created_by: profile.id,
-    })
-    .select('id')
-    .single();
-  if (error || !data) throw new Error('Could not create the post');
-  redirect(`/dashboard/blogs/${data.id}`);
-}
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CONFLICT = {
+  ok: false as const,
+  conflict: true,
+  error: 'Someone else updated this post. Reload to see their changes.',
+};
 
 /**
  * Save (drafts autosave through this; published posts save with "Update"). `publish`:
  *   undefined – keep the status as it is
  *   { at: null } – publish now (or keep the original date if it's already published)
  *   { at: '…' } – publish / schedule for that moment
+ * A new post (/dashboard/blogs/new) isn't in the database until the writer puts something in it:
+ * its first save passes `expectedUpdatedAt: null` and creates it as a draft, under the id the
+ * editor was opened with (its uploaded images are already stored under that id).
  */
 export async function savePost(
   id: string,
   input: PostInput,
-  expectedUpdatedAt: string,
+  expectedUpdatedAt: string | null,
   publish?: { at: string | null }
 ): Promise<SaveResult> {
-  if (!(await writer())) return DENIED;
+  const profile = await writer();
+  if (!profile) return DENIED;
+  if (!UUID.test(id)) return FAILED;
   const supabase = await createClient();
 
-  const { data: current } = await supabase
+  const { data: found } = await supabase
     .from('blog_posts')
-    .select('slug, status, published_at, updated_at')
+    .select('slug, status, published_at, updated_at, deleted_at')
     .eq('id', id)
-    .single();
-  if (!current) return { ok: false, error: 'This post no longer exists.' };
-  if (current.updated_at !== expectedUpdatedAt) {
-    return {
-      ok: false,
-      conflict: true,
-      error: 'Someone else updated this post. Reload to see their changes.',
-    };
+    .maybeSingle();
+  const isNew = expectedUpdatedAt === null;
+  if (isNew && found) return CONFLICT; // already created – e.g. from another tab
+  if (!isNew) {
+    if (!found) return { ok: false, error: 'This post no longer exists.' };
+    if (found.deleted_at) {
+      return { ok: false, error: 'This post is in the Recycle bin – restore it to keep working on it.' };
+    }
+    if (found.updated_at !== expectedUpdatedAt) return CONFLICT;
   }
+  const current = found ?? { slug: '', status: 'draft', published_at: null };
 
   const post = clean(input);
   const isPublished = current.status === 'published';
@@ -224,11 +221,35 @@ export async function savePost(
 
   const { data: taken } = await supabase
     .from('blog_posts')
-    .select('id')
+    .select('id, deleted_at')
     .eq('slug', post.slug)
     .neq('id', id)
     .maybeSingle();
-  if (taken) return { ok: false, error: 'Another post already uses this address – change the slug.' };
+  if (taken) {
+    return {
+      ok: false,
+      error: taken.deleted_at
+        ? 'A post in the Recycle bin uses this address – change the slug, or restore that post.'
+        : 'Another post already uses this address – change the slug.',
+    };
+  }
+
+  // First save of a new post: it becomes a draft now
+  if (isNew) {
+    const { data: created, error } = await supabase
+      .from('blog_posts')
+      .insert({ id, ...post, status: 'draft', published_at: null, created_by: profile.id })
+      .select('updated_at')
+      .single();
+    if (error || !created) {
+      console.error('[blog] could not create a post:', error?.message);
+      return FAILED;
+    }
+    if (!publish) {
+      revalidatePath('/dashboard/blogs');
+      return { ok: true, updatedAt: created.updated_at, slug: post.slug, status: 'draft', publishedAt: null };
+    }
+  }
 
   let status = current.status as BlogPost['status'];
   let publishedAt = current.published_at as string | null;
@@ -269,6 +290,7 @@ export async function unpublishPost(id: string): Promise<SaveResult> {
     .from('blog_posts')
     .update({ status: 'draft', published_at: null })
     .eq('id', id)
+    .is('deleted_at', null)
     .select('slug, updated_at')
     .single();
   if (error || !data) return FAILED;
@@ -276,12 +298,69 @@ export async function unpublishPost(id: string): Promise<SaveResult> {
   return { ok: true, updatedAt: data.updated_at, slug: data.slug, status: 'draft', publishedAt: null };
 }
 
-/** Delete for good (the dashboard asks first; the editor then goes back to the list) */
+/**
+ * "Delete": moves the post to the Recycle bin (the dashboard asks first). It leaves the website
+ * at once and is removed for good after BIN_DAYS days unless the SEO writer restores it.
+ */
 export async function deletePost(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!(await writer())) return DENIED;
   const supabase = await createClient();
-  const { data, error } = await supabase.from('blog_posts').delete().eq('id', id).select('slug').single();
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', id)
+    .is('deleted_at', null)
+    .select('slug')
+    .single();
   if (error || !data) return FAILED;
   refreshSite(data.slug);
+  return { ok: true };
+}
+
+type BinResult = { ok: true; count: number } | { ok: false; error: string };
+
+/** "Delete permanently" on one post in the Recycle bin – the post and its images, for good */
+export async function deleteForever(id: string): Promise<BinResult> {
+  if (!(await writer())) return DENIED;
+  if (!UUID.test(id)) return FAILED;
+  const supabase = await createClient();
+  const count = await deleteFromBin(supabase, [id]);
+  if (!count) return FAILED;
+  revalidatePath('/dashboard/blogs');
+  revalidatePath('/dashboard/blogs/bin');
+  return { ok: true, count };
+}
+
+/** "Delete all permanently": empties the Recycle bin – every post in it, with its images */
+export async function emptyBin(): Promise<BinResult> {
+  if (!(await writer())) return DENIED;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('blog_posts').select('id').not('deleted_at', 'is', null);
+  if (error) return FAILED;
+  const count = await deleteFromBin(
+    supabase,
+    (data ?? []).map((post) => post.id as string)
+  );
+  revalidatePath('/dashboard/blogs');
+  revalidatePath('/dashboard/blogs/bin');
+  return { ok: true, count };
+}
+
+/** Back from the Recycle bin, as a draft – within BIN_DAYS days of being deleted */
+export async function restorePost(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!(await writer())) return DENIED;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .update({ deleted_at: null, status: 'draft', published_at: null })
+    .eq('id', id)
+    .gte('deleted_at', binCutoff())
+    .select('slug')
+    .single();
+  if (error || !data) {
+    return { ok: false, error: `This post can’t be restored – it was deleted more than ${BIN_DAYS} days ago.` };
+  }
+  revalidatePath('/dashboard/blogs');
+  revalidatePath('/dashboard/blogs/bin');
   return { ok: true };
 }

@@ -4,6 +4,20 @@ import type { BlogPostSummary } from '@/types/blog';
 // Helpers for showing blog posts (listing, cards, article) – plain functions, used on the server
 // and in the browser. Reading posts from Supabase is in ./queries.ts.
 
+/** How long a deleted post stays in the dashboard's Recycle bin before it's removed for good */
+export const BIN_DAYS = 15;
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Whole days left before a post in the bin is removed for good (0 = goes today) */
+export function binDaysLeft(deletedAt: string, now = Date.now()) {
+  return Math.max(0, Math.ceil((new Date(deletedAt).getTime() + BIN_DAYS * DAY - now) / DAY));
+}
+
+/** The moment before which anything in the bin has expired */
+export function binCutoff(now = Date.now()) {
+  return new Date(now - BIN_DAYS * DAY).toISOString();
+}
+
 /** Card colours, in turn: dark slate · light mist · green · near-black with a green glow */
 export const TONES = ['slate', 'mist', 'green', 'night'] as const;
 export type Tone = (typeof TONES)[number];

@@ -19,6 +19,7 @@ import styles from './DashboardBlogEditor.module.css';
 
 type Props = {
   post: BlogPost;
+  isNew?: boolean; // /dashboard/blogs/new – not in the database until the first change is saved
   services: ServiceOption[]; // for the service cards
   canWrite: boolean; // SEO writer – everyone else views
 };
@@ -65,13 +66,13 @@ const localInputValue = (date: Date) =>
 // right; and on top the status, save state and actions (Preview, Save draft, Publish / Schedule /
 // Update, Unpublish, Delete). Drafts save themselves; published posts change only with "Update".
 // Admins and managers see everything but can't change it.
-export default function DashboardBlogEditor({ post: initial, services, canWrite }: Props) {
+export default function DashboardBlogEditor({ post: initial, isNew = false, services, canWrite }: Props) {
   const t = dashboardBlogEditor;
   const router = useRouter();
   const [post, setPost] = useState<PostInput>(() => inputOf(initial));
   const [status, setStatus] = useState(initial.status);
   const [publishedAt, setPublishedAt] = useState(initial.published_at);
-  const [updatedAt, setUpdatedAt] = useState(initial.updated_at);
+  const [exists, setExists] = useState(!isNew); // a new post is saved (as a draft) on its first change
   const [dirty, setDirty] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [error, setError] = useState('');
@@ -98,6 +99,7 @@ export default function DashboardBlogEditor({ post: initial, services, canWrite 
 
   // ---------- Changing the post ----------
   const change = (changes: Partial<PostInput>) => {
+    edits.current += 1;
     setPost((current) => {
       const next = { ...current, ...changes };
       // While it's a draft and the writer hasn't typed their own, the address follows the title
@@ -133,11 +135,26 @@ export default function DashboardBlogEditor({ post: initial, services, canWrite 
   }, [focusBlock]);
 
   // ---------- Saving ----------
-  const save = useCallback(
+  // Saves run one at a time, each with the newest text and the newest "last saved" time – so an
+  // autosave still on its way when Publish is clicked can't make Publish look like someone else's
+  // change. `savedAt` is null until a new post's first save creates it.
+  const savedAt = useRef<string | null>(isNew ? null : initial.updated_at);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const edits = useRef(0); // counts changes, so typing during a save keeps "Unsaved changes"
+  const latest = useRef({ post, dirty, isLive, conflict, exists });
+  const mounted = useRef(true);
+  const autosaveTimer = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    latest.current = { post, dirty, isLive, conflict, exists };
+  });
+
+  const saveNow = useCallback(
     async (publish?: { at: string | null }) => {
+      const snapshot = latest.current.post;
+      const editsAtStart = edits.current;
       setSaveState('saving');
       setError('');
-      const result = await savePost(initial.id, post, updatedAt, publish).catch(() => null);
+      const result = await savePost(initial.id, snapshot, savedAt.current, publish).catch(() => null);
       if (!result) {
         setSaveState('idle');
         setError('Something went wrong. Please try again.');
@@ -149,23 +166,51 @@ export default function DashboardBlogEditor({ post: initial, services, canWrite 
         setConflict(Boolean(result.conflict));
         return null;
       }
-      setUpdatedAt(result.updatedAt);
+      savedAt.current = result.updatedAt;
+      if (!latest.current.exists) {
+        latest.current.exists = true;
+        setExists(true);
+        // Now a draft: give it its real address (without reloading the editor)
+        if (mounted.current) window.history.replaceState(null, '', `/dashboard/blogs/${initial.id}`);
+      }
       setStatus(result.status);
       setPublishedAt(result.publishedAt);
-      if (result.slug !== post.slug) setPost((current) => ({ ...current, slug: result.slug }));
-      setDirty(false);
-      setSaveState('saved');
+      if (result.slug !== snapshot.slug) setPost((current) => ({ ...current, slug: result.slug }));
+      const changedSince = edits.current !== editsAtStart;
+      setDirty(changedSince);
+      setSaveState(changedSince ? 'idle' : 'saved');
       return result;
     },
-    [initial.id, post, updatedAt]
+    [initial.id]
   );
 
-  // Drafts save themselves a moment after the last change
+  const save = useCallback(
+    (publish?: { at: string | null }) => {
+      window.clearTimeout(autosaveTimer.current); // this save covers any autosave still waiting
+      const next = queue.current.then(() => saveNow(publish));
+      queue.current = next.catch(() => null);
+      return next;
+    },
+    [saveNow]
+  );
+
+  // Drafts save themselves a moment after the last change – a new post's first save makes it a draft
   useEffect(() => {
     if (!canWrite || !dirty || isLive || conflict) return;
-    const timer = window.setTimeout(() => void save(), AUTOSAVE_DELAY);
-    return () => window.clearTimeout(timer);
-  }, [canWrite, dirty, isLive, conflict, save]);
+    autosaveTimer.current = window.setTimeout(() => void save(), AUTOSAVE_DELAY);
+    return () => window.clearTimeout(autosaveTimer.current);
+  }, [canWrite, dirty, isLive, conflict, save, post]);
+
+  // Leaving the editor inside the dashboard (back to Blogs, another page) before the autosave ran:
+  // save the draft on the way out, so nothing typed is lost. Untouched new posts save nothing.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      const { dirty: unsaved, isLive: live, conflict: clash } = latest.current;
+      if (canWrite && unsaved && !live && !clash) void save();
+    };
+  }, [canWrite, save]);
 
   // Leaving with unsaved changes asks first
   useEffect(() => {
@@ -184,7 +229,7 @@ export default function DashboardBlogEditor({ post: initial, services, canWrite 
 
   // ---------- "Are you sure?" and "Done" popups ----------
   const [confirm, confirmDialog] = useConfirm();
-  const postTitle = post.title.trim() || initial.title;
+  const postTitle = post.title.trim() || initial.title || t.untitled;
 
   // Once an action has worked: a ✓ popup saying what happened (with "View on site" once it's live)
   const announce = (kind: keyof typeof t.done.messages, details?: { slug: string; publishedAt: string | null }) => {
@@ -231,7 +276,10 @@ export default function DashboardBlogEditor({ post: initial, services, canWrite 
           setError(result.error);
           return;
         }
-        setDirty(false); // no "unsaved changes" warning on the way out
+        // No "unsaved changes" warning – and no save – on the way out
+        window.clearTimeout(autosaveTimer.current);
+        latest.current.dirty = false;
+        setDirty(false);
         deleted = true;
       },
     }).then(async () => {
@@ -257,7 +305,7 @@ export default function DashboardBlogEditor({ post: initial, services, canWrite 
         if (result.ok) {
           setStatus('draft');
           setPublishedAt(null);
-          setUpdatedAt(result.updatedAt);
+          savedAt.current = result.updatedAt;
           unpublished = true;
         } else setError(result.error);
       },
@@ -312,9 +360,11 @@ export default function DashboardBlogEditor({ post: initial, services, canWrite 
               {t.actions.import}
             </button>
           )}
-          <a href={`/dashboard/blogs/${initial.id}/preview`} target="_blank" rel="noopener noreferrer" className={styles.ghostButton}>
-            {t.actions.preview}
-          </a>
+          {exists && (
+            <a href={`/dashboard/blogs/${initial.id}/preview`} target="_blank" rel="noopener noreferrer" className={styles.ghostButton}>
+              {t.actions.preview}
+            </a>
+          )}
           {isLive && !isScheduled && (
             <a href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer" className={styles.ghostButton}>
               {t.actions.viewOnSite}
@@ -325,14 +375,16 @@ export default function DashboardBlogEditor({ post: initial, services, canWrite 
             <>
               {!isLive && (
                 <>
-                  <button
-                    type="button"
-                    className={`${styles.ghostButton} ${styles.danger}`}
-                    disabled={pending}
-                    onClick={askDelete}
-                  >
-                    {t.actions.deleteDraft}
-                  </button>
+                  {exists && (
+                    <button
+                      type="button"
+                      className={`${styles.ghostButton} ${styles.danger}`}
+                      disabled={pending}
+                      onClick={askDelete}
+                    >
+                      {t.actions.deleteDraft}
+                    </button>
+                  )}
                   <button type="button" className={styles.ghostButton} disabled={pending || !dirty} onClick={() => run(() => save())}>
                     {t.actions.saveDraft}
                   </button>
@@ -401,14 +453,18 @@ export default function DashboardBlogEditor({ post: initial, services, canWrite 
                             {t.actions.unpublish}
                           </button>
                         )}
-                        <div className={menu.divider} />
-                        <button
-                          type="button"
-                          className={`${menu.item} ${styles.danger}`}
-                          onClick={askDelete}
-                        >
-                          {t.actions.delete}
-                        </button>
+                        {exists && (
+                          <>
+                            <div className={menu.divider} />
+                            <button
+                              type="button"
+                              className={`${menu.item} ${styles.danger}`}
+                              onClick={askDelete}
+                            >
+                              {t.actions.delete}
+                            </button>
+                          </>
+                        )}
                       </>
                     )}
                   </div>

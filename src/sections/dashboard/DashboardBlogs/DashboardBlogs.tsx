@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { useConfirm } from '@/components/dashboard/DashboardDialog/useConfirm';
 import DashboardIcon from '@/components/dashboard/DashboardIcon/DashboardIcon';
 import { dashboardBlogs } from '@/data/dashboard/dashboardBlogs';
-import { createPost, deletePost } from '@/lib/blog/manage';
+import { deletePost } from '@/lib/blog/manage';
 import { formatDate } from '@/lib/blog/posts';
 import { formatDateTime, timeAgo } from '@/lib/leads/format';
 import type { BlogPost } from '@/types/blog';
@@ -16,7 +17,8 @@ type Row = Pick<BlogPost, 'id' | 'slug' | 'title' | 'status' | 'published_at' | 
 type Status = 'draft' | 'published' | 'scheduled';
 
 type Props = {
-  posts: Row[]; // every post, last edited first
+  posts: Row[]; // every post not in the Recycle bin, last edited first
+  binCount: number; // posts in the Recycle bin
   canWrite: boolean; // SEO writer
 };
 
@@ -25,12 +27,25 @@ const statusOf = (post: Row, now: string): Status =>
 
 // The blog in the dashboard: every post with its status (draft, scheduled or published), search and
 // a status filter. The SEO writer gets "New post" and Edit; admins and managers View.
-export default function DashboardBlogs({ posts, canWrite }: Props) {
+// "New post" opens an empty editor that only becomes a draft once something is put in it.
+// Deleted posts wait in the Recycle bin (/dashboard/blogs/bin) for 15 days.
+export default function DashboardBlogs({ posts, binCount, canWrite }: Props) {
   const t = dashboardBlogs;
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Status | null>(null);
   const [now] = useState(() => new Date().toISOString());
   const [confirm, confirmDialog] = useConfirm();
+  const router = useRouter();
+
+  // A click anywhere on a row opens the post – except on its buttons and links (they do their own
+  // thing) or while selecting text. Ctrl/⌘-click or a middle click opens it in a new tab.
+  const openRow = (event: React.MouseEvent<HTMLTableRowElement>, id: string) => {
+    if ((event.target as HTMLElement).closest('a, button')) return;
+    if (window.getSelection()?.toString()) return;
+    const href = `/dashboard/blogs/${id}`;
+    if (event.ctrlKey || event.metaKey || event.button === 1) window.open(href, '_blank', 'noopener');
+    else router.push(href);
+  };
 
   const rows = useMemo(() => {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -49,11 +64,16 @@ export default function DashboardBlogs({ posts, canWrite }: Props) {
           <p className={leadStyles.description}>{t.description}</p>
         </div>
         {canWrite && (
-          <form action={createPost}>
-            <button type="submit" className={styles.newPost}>
+          <div className={styles.headerActions}>
+            <Link href="/dashboard/blogs/bin" className={styles.binLink}>
+              <DashboardIcon name="trash" size={15} />
+              {t.binLink}
+              {binCount > 0 && <span className={styles.binCount}>{binCount}</span>}
+            </Link>
+            <Link href="/dashboard/blogs/new" className={styles.newPost}>
               ＋ {t.newPost}
-            </button>
-          </form>
+            </Link>
+          </div>
         )}
       </header>
 
@@ -108,11 +128,16 @@ export default function DashboardBlogs({ posts, canWrite }: Props) {
               {rows.map((post) => {
                 const status = statusOf(post, now);
                 return (
-                  <tr key={post.id} className={styles.row}>
+                  <tr
+                    key={post.id}
+                    className={`${styles.row} ${styles.clickRow}`}
+                    onClick={(event) => openRow(event, post.id)}
+                    onAuxClick={(event) => event.button === 1 && openRow(event, post.id)}
+                  >
                     <td className={styles.titleTd}>
                       <div className={styles.titleCell}>
                         <Link href={`/dashboard/blogs/${post.id}`} className={styles.title}>
-                          {post.title}
+                          {post.title || t.untitled}
                         </Link>
                         <span className={leadStyles.sub}>
                           /blog/{post.slug} · {post.author_name}
@@ -183,7 +208,7 @@ export default function DashboardBlogs({ posts, canWrite }: Props) {
                               let deleted = false;
                               void confirm({
                                 title: t.deleteTitle,
-                                message: t.deleteConfirm.replace('{title}', post.title),
+                                message: t.deleteConfirm.replace('{title}', post.title || t.untitled),
                                 icon: 'trash',
                                 tone: 'danger',
                                 confirmLabel: t.delete,
@@ -196,7 +221,7 @@ export default function DashboardBlogs({ posts, canWrite }: Props) {
                                 if (!deleted) return;
                                 void confirm({
                                   title: t.deleted.title,
-                                  message: t.deleted.message.replace('{title}', post.title),
+                                  message: t.deleted.message.replace('{title}', post.title || t.untitled),
                                   icon: 'check',
                                   confirmLabel: t.deleted.ok,
                                   cancelLabel: null,

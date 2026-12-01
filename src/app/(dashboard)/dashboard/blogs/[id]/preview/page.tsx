@@ -24,7 +24,7 @@ export default async function BlogPreviewPage({ params }: Props) {
     supabase.from('blog_posts').select('*').eq('id', id).maybeSingle(),
     getPublishedPosts(),
   ]);
-  if (!data) notFound();
+  if (!data || data.deleted_at) notFound();
   const post = data as BlogPost;
 
   return (

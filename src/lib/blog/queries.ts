@@ -18,6 +18,7 @@ export async function getPublishedPosts(): Promise<BlogPostSummary[]> {
     .from('blog_posts')
     .select(SUMMARY)
     .eq('status', 'published')
+    .is('deleted_at', null) // not in the dashboard's Recycle bin
     .lte('published_at', new Date().toISOString())
     .order('published_at', { ascending: false });
 
@@ -38,6 +39,7 @@ export async function getPublishedPost(slug: string): Promise<BlogPost | null> {
     .select('*')
     .eq('slug', slug)
     .eq('status', 'published')
+    .is('deleted_at', null)
     .lte('published_at', new Date().toISOString())
     .maybeSingle();
 

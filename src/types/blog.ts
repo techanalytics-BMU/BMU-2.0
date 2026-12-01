@@ -43,6 +43,7 @@ export type BlogPost = {
   read_minutes: number;
   created_at: string;
   updated_at: string;
+  deleted_at: string | null; // in the Recycle bin since then (removed for good after BIN_DAYS)
 };
 
 /** What the listing and the cards need */

@@ -3,6 +3,7 @@ import type { DashboardBlogEditorContent } from '@/types/dashboard';
 // The blog editor (/dashboard/blogs/<post>)
 export const dashboardBlogEditor: DashboardBlogEditorContent = {
   back: 'Blogs',
+  untitled: 'Untitled post',
   status: { draft: 'Draft', published: 'Published', scheduled: 'Scheduled' },
   saving: 'Saving…',
   saved: 'Saved',
@@ -22,9 +23,10 @@ export const dashboardBlogEditor: DashboardBlogEditorContent = {
     deleteDraft: 'Delete draft',
     deleteDraftTitle: 'Delete this draft?',
     deletePostTitle: 'Delete this post?',
-    deleteConfirm: '“{title}” will be deleted for good. This can’t be undone.',
+    // Deleting moves the post to the Recycle bin for 15 days (BIN_DAYS in src/lib/blog/posts.ts)
+    deleteConfirm: '“{title}” moves to the Recycle bin. You can restore it from there within 15 days.',
     deletePublishedConfirm:
-      '“{title}” will be deleted for good and will disappear from the website. This can’t be undone.',
+      '“{title}” disappears from the website and moves to the Recycle bin. You can restore it within 15 days.',
     deleteButton: 'Delete',
     deleting: 'Deleting…',
     unpublishTitle: 'Take this post off the website?',
@@ -61,8 +63,8 @@ export const dashboardBlogEditor: DashboardBlogEditorContent = {
         message: '“{title}” has been taken off the website. You can publish it again any time.',
       },
       deleted: {
-        title: 'Blog deleted',
-        message: '“{title}” has been deleted successfully.',
+        title: 'Moved to the Recycle bin',
+        message: '“{title}” stays in the Recycle bin for 15 days – restore it there any time before then.',
       },
     },
   },

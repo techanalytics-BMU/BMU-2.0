@@ -18,6 +18,7 @@ export default async function BlogEditorPage({ params }: Props) {
   const supabase = await createClient();
   const { data } = await supabase.from('blog_posts').select('*').eq('id', id).maybeSingle();
   if (!data) notFound();
+  if (data.deleted_at) redirect('/dashboard/blogs/bin'); // restore it there first
 
   // Only names and addresses go to the browser – not the whole services file
   const serviceOptions = Object.values(services)
