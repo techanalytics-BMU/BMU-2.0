@@ -1,7 +1,8 @@
 import type { TeamMembersContent } from '@/types/team';
 
 // The team, in display order – 5 a row on desktop (3 on phones): row 1 Branch Manager, HR & Finance,
-// SEO Analyst, Graphic Designer, Senior Developer; row 2 the developers and designers; then the rest. `photo` is a portrait .webp in public/images/team/members/: a colour
+// SEO Analyst, Graphic Designer, Backend Developer; row 2 the developers and designers; then the rest,
+// with Harsha Vardhan last. `photo` is a portrait .webp in public/images/team/members/: a colour
 // cut-out with a transparent background, framed
 // to fit the photo area (lowest 60% of the pill) at 0.65 wide : 1 tall – shown black and white, in colour on hover.
 // `funFact` is the sticker that pops on when a pill is hovered – keep it short and fun.
@@ -40,8 +41,8 @@ export const teamMembers: TeamMembersContent = {
       funFact: 'Has opinions about kerning',
     },
     {
-      name: 'Prabhas',
-      role: 'Senior Developer',
+      name: 'Vinod',
+      role: 'Backend Developer',
       photo: '/images/team/members/team-members-vinod-pill.webp',
       tone: 'mist',
       funFact: 'Has seen every bug twice',
@@ -59,13 +60,6 @@ export const teamMembers: TeamMembersContent = {
       photo: '/images/team/members/team-members-hariprasath-pill.webp',
       tone: 'mist',
       funFact: 'It works on my machine',
-    },
-    {
-      name: 'Harsha Vardhan',
-      role: 'UI/UX & Development Lead',
-      photo: '/images/team/members/team-members-harisha-pill.webp',
-      tone: 'mist',
-      funFact: 'Designs it, then builds it',
     },
     {
       name: 'Tushara',
@@ -94,6 +88,13 @@ export const teamMembers: TeamMembersContent = {
       photo: '/images/team/members/team-members-yethindra-pill.webp',
       tone: 'mist',
       funFact: 'Says “one more take” a lot',
+    },
+    {
+      name: 'Harsha Vardhan',
+      role: 'UI/UX & Development Lead',
+      photo: '/images/team/members/team-members-harisha-pill.webp',
+      tone: 'mist',
+      funFact: 'Designs it, then builds it',
     },
   ],
   hiring: {
