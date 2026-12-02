@@ -9,3 +9,4 @@ export const metadata: Metadata = pageMetadata(industriesIndex());
 export default function IndustriesPage() {
   return <PseoTemplate page={industriesIndex()} />;
 }
+
