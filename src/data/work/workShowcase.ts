@@ -100,6 +100,8 @@ const LEXORA = '/images/work/lexora'; // the Lexora law firm concept site
 const LEXORA_SITE = 'https://law-firm-gamma-eight.vercel.app/';
 const AURELIA = '/images/work/aurelia'; // the Aurelia fine jewellery concept site
 const AURELIA_SITE = 'https://jewellery-2vyt.vercel.app/';
+const CARRIVO = '/images/work/carrivo'; // the Carrivo logistics concept site
+const CARRIVO_SITE = 'https://logisticstransportations-ut17-dbce966k4.vercel.app/';
 
 const EARTHELLA = '/images/work/earthella-nuts'; // logo and packaging posters
 const SHARAVATI = '/images/work/sharavati'; // logo and juice pouch posters
@@ -133,6 +135,7 @@ export const clientGradients: Record<string, string> = {
   'Ascend Real Estate': 'linear-gradient(160deg, #1d3a63, #0e1c33 55%, #1a120a)',
   Lexora: 'linear-gradient(160deg, #8a7550, #3a2f22 55%, #15120e)',
   Aurelia: 'linear-gradient(160deg, #6e1f2c, #2a0f16 50%, #10291f)',
+  Carrivo: 'linear-gradient(160deg, #4e6b55, #1f3328 55%, #0e1712)',
 };
 export const FALLBACK_GRADIENT = 'linear-gradient(160deg, #4a5a3a, #161a12)';
 
@@ -400,6 +403,28 @@ export const workProjects: WorkProject[] = [
     services: ['Design', 'Development'],
     link: AURELIA_SITE,
   },
+  // Concept site (no client yet) – one page, 1440 × 6572
+  {
+    id: 'carrivo-website',
+    category: 'websites',
+    client: 'Carrivo',
+    title: 'Logistics website · Concept',
+    media: [
+      {
+        image: `${CARRIVO}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'logisticstransportations-ut17-dbce966k4.vercel.app',
+          pages: [{ path: '/', image: `${CARRIVO}/desktop-home.webp`, width: 1440, height: 6572 }],
+        },
+        alt: 'The Carrivo logistics website scrolling from its shipping-container hero through how it works, services, global trade routes, testimonials and a quote call to action',
+      },
+    ],
+    summary:
+      'A bold site for a freight company: road, sea and air services, trade routes and a free-quote button.',
+    services: ['Design', 'Development'],
+    link: CARRIVO_SITE,
+  },
   {
     id: 'stellar-23-resorts-website',
     category: 'websites',
@@ -638,6 +663,28 @@ export const workProjects: WorkProject[] = [
       'Collections, offers and the bespoke journey stacked for easy scrolling, from first look to designing your own piece.',
     services: ['UI/UX', 'Mobile design'],
     link: AURELIA_SITE,
+  },
+  // The same concept site on a phone – 600 × 11645
+  {
+    id: 'carrivo-mobile',
+    category: 'ui-ux',
+    client: 'Carrivo',
+    title: 'Mobile logistics experience · Concept',
+    media: [
+      {
+        image: `${CARRIVO}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'logisticstransportations-ut17-dbce966k4.vercel.app',
+          pages: [{ path: '/', image: `${CARRIVO}/mobile-home.webp`, width: 600, height: 11645 }],
+        },
+        alt: 'The Carrivo logistics website on a phone, scrolling through the pickup search, how it works, services, trade routes and testimonials',
+      },
+    ],
+    summary:
+      'Pickup and drop-off search up front, then each step of the delivery laid out clearly for the phone.',
+    services: ['UI/UX', 'Mobile design'],
+    link: CARRIVO_SITE,
   },
   {
     id: 'stellar-23-resorts-mobile',

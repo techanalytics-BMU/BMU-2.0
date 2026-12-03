@@ -5,6 +5,7 @@ import { canWriteBlog, getProfile } from '@/lib/auth/session';
 import { deleteFromBin } from '@/lib/blog/bin';
 import { BIN_DAYS, binCutoff } from '@/lib/blog/posts';
 import { missingEssentials } from '@/lib/blog/seo';
+import { cleanLinks, linkProblem, platformLabel } from '@/lib/blog/syndication';
 import { readMinutes, SLUG } from '@/lib/blog/text';
 import { createClient } from '@/lib/supabase/server';
 import type { BlogBlock, BlogFaq, BlogPost } from '@/types/blog';
@@ -30,6 +31,7 @@ export type PostInput = Pick<
   | 'main_keyword'
   | 'content'
   | 'faqs'
+  | 'syndication'
 >;
 
 export type SaveResult =
@@ -160,9 +162,20 @@ function clean(input: PostInput) {
     main_keyword: optional(input.main_keyword, 80),
     content,
     faqs,
+    syndication: cleanLinks(input.syndication),
     read_minutes: readMinutes(content, faqs),
   };
 }
+
+// Before supabase/migrations/0007_blog_syndication.sql is run the column doesn't exist: a save
+// without links still works, a save with links says what to do
+const SYNDICATION_MISSING = {
+  ok: false as const,
+  error:
+    'To save “Also published on” links, run supabase/migrations/0007_blog_syndication.sql in Supabase first.',
+};
+const isMissingColumn = (error: { code?: string; message?: string } | null) =>
+  !!error && (error.code === '42703' || error.code === 'PGRST204' || /syndication/.test(error.message ?? ''));
 
 // ---------- Actions ----------
 
@@ -211,6 +224,14 @@ export async function savePost(
 
   const post = clean(input);
   const isPublished = current.status === 'published';
+
+  // "Also published on": a draft saving itself keeps only the links that are complete (one may be
+  // half-typed); publishing, or updating a live post, refuses a wrong one so it's fixed first
+  const wrong = post.syndication.find((link) => linkProblem(link));
+  if (wrong && (publish || isPublished)) {
+    return { ok: false, error: `${platformLabel(wrong.platform)} link: ${linkProblem(wrong)}` };
+  }
+  post.syndication = post.syndication.filter((link) => !linkProblem(link));
   if (isPublished) post.slug = current.slug; // a live address never changes
   if (!SLUG.test(post.slug)) {
     return { ok: false, error: 'The address may only use lowercase letters, numbers and dashes.' };
@@ -236,11 +257,18 @@ export async function savePost(
 
   // First save of a new post: it becomes a draft now
   if (isNew) {
-    const { data: created, error } = await supabase
-      .from('blog_posts')
-      .insert({ id, ...post, status: 'draft', published_at: null, created_by: profile.id })
-      .select('updated_at')
-      .single();
+    const insert = (row: Record<string, unknown>) =>
+      supabase
+        .from('blog_posts')
+        .insert({ id, ...row, status: 'draft', published_at: null, created_by: profile.id })
+        .select('updated_at')
+        .single();
+    let { data: created, error } = await insert(post);
+    if (isMissingColumn(error)) {
+      if (post.syndication.length) return SYNDICATION_MISSING;
+      const { syndication: _skip, ...rest } = post;
+      ({ data: created, error } = await insert(rest));
+    }
     if (error || !created) {
       console.error('[blog] could not create a post:', error?.message);
       return FAILED;
@@ -266,12 +294,19 @@ export async function savePost(
     status = 'published';
   }
 
-  const { data, error } = await supabase
-    .from('blog_posts')
-    .update({ ...post, status, published_at: publishedAt })
-    .eq('id', id)
-    .select('updated_at')
-    .single();
+  const update = (row: Record<string, unknown>) =>
+    supabase
+      .from('blog_posts')
+      .update({ ...row, status, published_at: publishedAt })
+      .eq('id', id)
+      .select('updated_at')
+      .single();
+  let { data, error } = await update(post);
+  if (isMissingColumn(error)) {
+    if (post.syndication.length) return SYNDICATION_MISSING;
+    const { syndication: _skip, ...rest } = post;
+    ({ data, error } = await update(rest));
+  }
   if (error || !data) {
     console.error('[blog] could not save a post:', error?.message);
     return FAILED;

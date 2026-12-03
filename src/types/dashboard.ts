@@ -227,7 +227,13 @@ export type DashboardBlogEditorContent = {
     | 'author'
     | 'publishDate'
     | 'readTime'
-    | 'checklist',
+    | 'checklist'
+    | 'alsoOn'
+    | 'alsoOnHint'
+    | 'alsoOnPlatform'
+    | 'alsoOnPlaceholder'
+    | 'alsoOnAdd'
+    | 'alsoOnRemove',
     string
   >;
   importDialog: Record<

@@ -56,6 +56,7 @@ const inputOf = (post: BlogPost): PostInput => ({
   main_keyword: post.main_keyword,
   content: post.content,
   faqs: post.faqs,
+  syndication: post.syndication ?? [],
 });
 
 /** 'YYYY-MM-DDTHH:mm' in the browser's time, for <input type="datetime-local"> */

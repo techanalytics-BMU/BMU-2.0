@@ -176,6 +176,14 @@ export const dashboardBlogEditor: DashboardBlogEditorContent = {
     publishDate: 'Published',
     readTime: '{minutes} min read · {words} words',
     checklist: 'Checklist',
+    // Where the same post appears on other platforms – shown under the article as "Also on"
+    alsoOn: 'Also published on',
+    alsoOnHint:
+      'Add each place this post also appears. Every copy must link back to this post. On Medium use “Import a story” so Google treats this post as the original; on LinkedIn, Quora and others share a summary with a link back rather than the full article.',
+    alsoOnPlatform: 'Platform',
+    alsoOnPlaceholder: 'https://…',
+    alsoOnAdd: 'Add a link',
+    alsoOnRemove: 'Remove this link',
   },
   importDialog: {
     title: 'Import from template',

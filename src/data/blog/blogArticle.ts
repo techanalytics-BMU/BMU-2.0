@@ -13,6 +13,7 @@ export const blogArticle: BlogArticleContent = {
     copied: 'Link copied',
     copyByHand: 'Press Ctrl+C (⌘C on a Mac) to copy the link',
   },
+  alsoOn: 'Also on',
   // The card beside the article (under it on phones)
   enquiry: {
     eyebrow: 'Free audit',

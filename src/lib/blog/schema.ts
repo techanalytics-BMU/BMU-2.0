@@ -1,6 +1,7 @@
 import { site } from '@/data/site';
 import { breadcrumbSchema, businessSchema, faqSchema } from '@/lib/pseo/schema';
 import type { BlogPost, BlogPostSummary } from '@/types/blog';
+import { validLinks } from './syndication';
 import { wordCount } from './text';
 
 // Structured data (JSON-LD) for the blog – the article, its FAQs and breadcrumb, and the /blog page.
@@ -26,6 +27,7 @@ export function blogPostSchema(post: BlogPost) {
   const url = absolute(`/blog/${post.slug}`);
   const image = shareImageOf(post);
   const isTeam = /\bteam\b/i.test(post.author_name);
+  const alsoOn = validLinks(post.syndication);
 
   const graph: object[] = [
     {
@@ -48,6 +50,9 @@ export function blogPostSchema(post: BlogPost) {
       ...(post.main_keyword || post.tags.length
         ? { keywords: [post.main_keyword, ...post.tags].filter(Boolean).join(', ') }
         : {}),
+      // The same article on other platforms (Medium, LinkedIn, Quora…) – ties those copies to this,
+      // the original
+      ...(alsoOn.length ? { sameAs: alsoOn.map((link) => link.url) } : {}),
     },
     publisher(),
     breadcrumbSchema([

@@ -4,6 +4,7 @@ import Button from '@/components/ui/Button/Button';
 import { blogArticle } from '@/data/blog/blogArticle';
 import { site } from '@/data/site';
 import { formatDate, relatedPosts, visualOf } from '@/lib/blog/posts';
+import { platformLabel, validLinks } from '@/lib/blog/syndication';
 import { slugify } from '@/lib/blog/text';
 import type { BlogBlock, BlogPost, BlogPostSummary } from '@/types/blog';
 import BlogCard from '../BlogCard/BlogCard';
@@ -217,6 +218,7 @@ function Enquiry({ post }: { post: BlogPost }) {
 // on phones. Then "Keep reading" and a call to action.
 export default function BlogArticle({ post, all }: Props) {
   const t = blogArticle;
+  const alsoOn = validLinks(post.syndication);
   const visual = visualOf(post);
   const related = relatedPosts(post.slug, post.category, all);
   const ids = headingIds(post.content);
@@ -312,6 +314,25 @@ export default function BlogArticle({ post, all }: Props) {
                 </details>
               ))}
             </section>
+          )}
+
+          {/* The same post on other platforms (set in the editor's "Also published on"), above Share */}
+          {alsoOn.length > 0 && (
+            <nav className={`${styles.share} ${styles.alsoOn}`} aria-label={t.alsoOn}>
+              <span className={styles.shareLabel}>{t.alsoOn}</span>
+              {alsoOn.map((link) => (
+                <a
+                  key={link.url}
+                  href={link.url}
+                  className={styles.shareButton}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {platformLabel(link.platform)}
+                  <span aria-hidden="true"> ↗</span>
+                </a>
+              ))}
+            </nav>
           )}
 
           <BlogShare url={`${site.url}/blog/${post.slug}`} title={post.title} labels={t.share} />

@@ -21,6 +21,17 @@ export type BlogFaq = { question: string; answer: string };
 
 export type BlogStatus = 'draft' | 'published';
 
+// Where the same post also appears on another platform (src/lib/blog/syndication.ts)
+export type BlogPlatform =
+  | 'linkedin'
+  | 'medium'
+  | 'quora'
+  | 'substack'
+  | 'blogger'
+  | 'wordpress'
+  | 'other';
+export type BlogSyndication = { platform: BlogPlatform; url: string };
+
 /** A post as stored */
 export type BlogPost = {
   id: string;
@@ -40,6 +51,8 @@ export type BlogPost = {
   main_keyword: string | null;
   content: BlogBlock[];
   faqs: BlogFaq[];
+  // "Also published on" – absent until supabase/migrations/0007_blog_syndication.sql has been run
+  syndication?: BlogSyndication[];
   read_minutes: number;
   created_at: string;
   updated_at: string;
@@ -95,6 +108,7 @@ export type BlogArticleContent = {
     copied: string;
     copyByHand: string; // shown when the browser blocks copying
   };
+  alsoOn: string; // label of the links to the same post on other platforms
   enquiry: {
     eyebrow: string;
     title: string;

@@ -4,9 +4,12 @@ import { useState } from 'react';
 import { dashboardBlogEditor } from '@/data/dashboard/dashboardBlogEditor';
 import { servicesMenu } from '@/data/navigation';
 import { formatDate } from '@/lib/blog/posts';
+import DashboardIcon from '@/components/dashboard/DashboardIcon/DashboardIcon';
 import { seoChecklist } from '@/lib/blog/seo';
+import { linkProblem, MAX_LINKS, platformLabel, PLATFORMS } from '@/lib/blog/syndication';
 import { slugify, wordCount } from '@/lib/blog/text';
 import type { PostInput } from '@/lib/blog/manage';
+import type { BlogPlatform, BlogSyndication } from '@/types/blog';
 import DashboardLeadsSelect from '../DashboardLeads/DashboardLeadsSelect';
 import BlogImageField from './BlogImageField';
 import styles from './DashboardBlogEditor.module.css';
@@ -19,6 +22,11 @@ type Props = {
   onChange: (changes: Partial<PostInput>) => void;
   onSlugEdited: () => void; // the writer typed their own slug – stop following the title
 };
+
+// A new "Also published on" row starts on the first platform not used yet
+const nextPlatform = (links: BlogSyndication[]): BlogPlatform =>
+  PLATFORMS.find((platform) => platform.id !== 'other' && !links.some((link) => link.platform === platform.id))
+    ?.id ?? 'other';
 
 const TITLE_MAX = 60;
 const DESCRIPTION_MAX = 160;
@@ -34,6 +42,10 @@ export default function BlogSeoPanel({ postId, post, slugLocked, publishedAt, on
   const metaTitle = post.meta_title || post.title;
   const metaDescription = post.meta_description || post.excerpt;
   const words = wordCount(post.content, post.faqs);
+
+  const links = post.syndication ?? [];
+  const setLink = (index: number, changes: Partial<BlogSyndication>) =>
+    onChange({ syndication: links.map((link, k) => (k === index ? { ...link, ...changes } : link)) });
 
   const addTag = () => {
     const value = tag.trim().toLowerCase();
@@ -196,6 +208,54 @@ export default function BlogSeoPanel({ postId, post, slugLocked, publishedAt, on
         <span className={styles.label}>{t.author}</span>
         <input className={styles.input} value={post.author_name} onChange={(event) => onChange({ author_name: event.target.value })} />
       </label>
+
+      {/* Where the same post also appears – shown under the article as "Also on" */}
+      <div className={styles.field}>
+        <span className={styles.label}>{t.alsoOn}</span>
+        <span className={styles.hint}>{t.alsoOnHint}</span>
+        {links.map((link, i) => {
+          const problem = link.url.trim() ? linkProblem(link) : null;
+          return (
+            <div key={i} className={styles.alsoOnRow}>
+              <div className={styles.alsoOnPlatform}>
+                <DashboardLeadsSelect
+                  label={t.alsoOnPlatform}
+                  value={link.platform}
+                  options={PLATFORMS.map((platform) => ({ value: platform.id, label: platform.label }))}
+                  onChange={(value) => setLink(i, { platform: value as BlogPlatform })}
+                />
+              </div>
+              <input
+                className={styles.input}
+                type="url"
+                inputMode="url"
+                value={link.url}
+                placeholder={t.alsoOnPlaceholder}
+                aria-label={`${platformLabel(link.platform)} link`}
+                aria-invalid={problem ? true : undefined}
+                onChange={(event) => setLink(i, { url: event.target.value })}
+              />
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={t.alsoOnRemove}
+                onClick={() => onChange({ syndication: links.filter((_, k) => k !== i) })}
+              >
+                <DashboardIcon name="close" size={14} />
+              </button>
+              {problem && <span className={`${styles.error} ${styles.alsoOnError}`}>{problem}</span>}
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          className={`${styles.smallButton} ${styles.alsoOnAdd}`}
+          disabled={links.length >= MAX_LINKS}
+          onClick={() => onChange({ syndication: [...links, { platform: nextPlatform(links), url: '' }] })}
+        >
+          + {t.alsoOnAdd}
+        </button>
+      </div>
 
       <p className={styles.hint}>
         {publishedAt && `${t.publishDate}: ${formatDate(publishedAt)} · `}
