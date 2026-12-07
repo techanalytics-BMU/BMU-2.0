@@ -102,6 +102,8 @@ const AURELIA = '/images/work/aurelia'; // the Aurelia fine jewellery concept si
 const AURELIA_SITE = 'https://jewellery-2vyt.vercel.app/';
 const CARRIVO = '/images/work/carrivo'; // the Carrivo logistics concept site
 const CARRIVO_SITE = 'https://logisticstransportations-ut17-dbce966k4.vercel.app/';
+const LUMEN = '/images/work/lumen'; // the Lumen Architects (design & build) concept site
+const LUMEN_SITE = 'https://architecture-beta-ruby.vercel.app/';
 
 const EARTHELLA = '/images/work/earthella-nuts'; // logo and packaging posters
 const SHARAVATI = '/images/work/sharavati'; // logo and juice pouch posters
@@ -136,6 +138,7 @@ export const clientGradients: Record<string, string> = {
   Lexora: 'linear-gradient(160deg, #8a7550, #3a2f22 55%, #15120e)',
   Aurelia: 'linear-gradient(160deg, #6e1f2c, #2a0f16 50%, #10291f)',
   Carrivo: 'linear-gradient(160deg, #4e6b55, #1f3328 55%, #0e1712)',
+  'Lumen Architects': 'linear-gradient(160deg, #6b7a2a, #2a3014 55%, #12161f)',
 };
 export const FALLBACK_GRADIENT = 'linear-gradient(160deg, #4a5a3a, #161a12)';
 
@@ -425,6 +428,28 @@ export const workProjects: WorkProject[] = [
     services: ['Design', 'Development'],
     link: CARRIVO_SITE,
   },
+  // Concept site (no client yet) – one page, 1440 × 7973
+  {
+    id: 'lumen-website',
+    category: 'websites',
+    client: 'Lumen Architects',
+    title: 'Architecture studio website · Concept',
+    media: [
+      {
+        image: `${LUMEN}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'architecture-beta-ruby.vercel.app',
+          pages: [{ path: '/', image: `${LUMEN}/desktop-home.webp`, width: 1440, height: 7973 }],
+        },
+        alt: 'The Lumen Architects website scrolling from its sketched floor-plan hero through the project gallery, services, the five-step process, the client portal app, reviews and a call to action',
+      },
+    ],
+    summary:
+      'A warm site for a design-and-build studio: services, a clear five-step process and a client portal to follow the build.',
+    services: ['Design', 'Development'],
+    link: LUMEN_SITE,
+  },
   {
     id: 'stellar-23-resorts-website',
     category: 'websites',
@@ -685,6 +710,28 @@ export const workProjects: WorkProject[] = [
       'Pickup and drop-off search up front, then each step of the delivery laid out clearly for the phone.',
     services: ['UI/UX', 'Mobile design'],
     link: CARRIVO_SITE,
+  },
+  // The same concept site on a phone – 600 × 15091
+  {
+    id: 'lumen-mobile',
+    category: 'ui-ux',
+    client: 'Lumen Architects',
+    title: 'Mobile architecture experience · Concept',
+    media: [
+      {
+        image: `${LUMEN}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'architecture-beta-ruby.vercel.app',
+          pages: [{ path: '/', image: `${LUMEN}/mobile-home.webp`, width: 600, height: 15091 }],
+        },
+        alt: 'The Lumen Architects website on a phone, scrolling through services, each step of the build, the client portal and reviews',
+      },
+    ],
+    summary:
+      'Services and every step of the build stacked for the thumb, with the client portal and a call to the studio close at hand.',
+    services: ['UI/UX', 'Mobile design'],
+    link: LUMEN_SITE,
   },
   {
     id: 'stellar-23-resorts-mobile',
