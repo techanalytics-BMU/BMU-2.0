@@ -99,7 +99,6 @@ export type BlogListingContent = {
 export type BlogArticleContent = {
   minRead: string; // '{count} min read'
   updated: string; // 'Updated {date}' – shown when edited a day or more after publishing
-  contents: string; // the table of contents' label
   share: {
     heading: string;
     whatsapp: string;
@@ -109,19 +108,12 @@ export type BlogArticleContent = {
     copyByHand: string; // shown when the browser blocks copying
   };
   alsoOn: string; // label of the links to the same post on other platforms
-  enquiry: {
-    eyebrow: string;
-    title: string;
-    text: string;
-    cta: { label: string; href: string };
-    call: string;
-    whatsapp: string;
-    servicesLabel: string; // above the services the post links to
-    categoryLabel: string; // 'More on {category}' – when the post links to no services
-  };
   faqHeading: string;
-  relatedHeading: string;
+  relatedHeading: string; // above the three other posts
+  viewAll: { label: string; href: string }; // beside that heading
   ctaHeading: string;
   ctaText: string;
   cta: { label: string; href: string };
+  call: string; // the call to action's Call and WhatsApp buttons
+  whatsapp: string;
 };

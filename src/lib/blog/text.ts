@@ -61,6 +61,24 @@ export function linksIn(blocks: BlogBlock[]) {
   return links;
 }
 
+// Headings that start a hand-written table of contents: "In This Article", "Table of Contents",
+// "Contents", "What's in this guide" …
+const CONTENTS_HEADING =
+  /^\s*(in this (article|post|guide|blog)|(table of )?contents|what(['’]s| is) in this (article|post|guide|blog))\s*:?\s*$/i;
+
+/**
+ * The post without a hand-written "In this article" list – the heading and the list right under it.
+ * Article pages show no table of contents, so one typed into the post is left out.
+ */
+export function withoutContentsList(blocks: BlogBlock[]): BlogBlock[] {
+  return blocks.filter((block, i) => {
+    const isContentsHeading = (b: BlogBlock | undefined) =>
+      (b?.type === 'h2' || b?.type === 'h3') && CONTENTS_HEADING.test(b.text);
+    if (isContentsHeading(block)) return false;
+    return !(block.type === 'list' && isContentsHeading(blocks[i - 1]));
+  });
+}
+
 /** A block's text with its **bold** and [link](…) markers still in */
 function rawText(block: BlogBlock): string {
   switch (block.type) {

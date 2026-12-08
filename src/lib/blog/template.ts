@@ -1,5 +1,5 @@
 import type { BlogBlock, BlogFaq } from '@/types/blog';
-import { slugify } from './text';
+import { slugify, withoutContentsList } from './text';
 
 // "Import" in the editor: a post written in the blog template format (export const post = { … })
 // is read and turned into the editor's fields. The text is never run as code – it's converted to
@@ -154,9 +154,14 @@ export function importTemplate(source: string): ImportedPost {
   const data = JSON.parse(toJson(source)) as Record<string, unknown>;
   const notes: string[] = [];
 
-  const content = (Array.isArray(data.content) ? data.content : [])
+  const blocks = (Array.isArray(data.content) ? data.content : [])
     .map((block) => toBlock(block as Record<string, unknown>, notes))
     .filter((block): block is BlogBlock => block !== null);
+  // Article pages show no table of contents, so a typed-in "In this article" list is dropped
+  const content = withoutContentsList(blocks);
+  if (content.length < blocks.length) {
+    notes.push('The “In this article” list was left out – blog pages don’t show a table of contents.');
+  }
 
   const faqs = (Array.isArray(data.faqs) ? data.faqs : [])
     .map((faq) => faq as Record<string, unknown>)

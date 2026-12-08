@@ -40,6 +40,8 @@ export const workCategories: Record<WorkCategoryId, WorkCategory> = {
   'graphic-design': { id: 'graphic-design', label: 'Graphic Design', ratio: 4 / 5, byClient: true },
   websites: { id: 'websites', label: 'Websites', ratio: 16 / 10, byClient: true },
   'ui-ux': { id: 'ui-ux', label: 'UI/UX', ratio: 4 / 3, byClient: true },
+  // Concept sites, one strip each: the website in a browser, then the same site on phones
+  'landing-pages': { id: 'landing-pages', label: 'Landing Pages', ratio: 16 / 10, byClient: true },
   videos: { id: 'videos', label: 'UGC & Insta Videos', ratio: 9 / 16, byClient: true },
 };
 
@@ -95,7 +97,7 @@ const HOMELY_PATHS = ['/', '/#services', '/#projects', '/#process'];
 const SERENO = '/images/work/sereno-dental'; // full-length screenshots of the Sereno Dental concept site
 const SERENO_SITE = 'https://dental-clinic-4s9g.vercel.app/';
 const ASCEND = '/images/work/ascend'; // the Ascend Real Estate concept site, each distinct screen of its scroll
-const ASCEND_SITE = 'https://real-estate-six-roan-47.vercel.app/';
+const ASCEND_SITE = 'https://real-estate-y87k.vercel.app/';
 const LEXORA = '/images/work/lexora'; // the Lexora law firm concept site
 const LEXORA_SITE = 'https://law-firm-gamma-eight.vercel.app/';
 const AURELIA = '/images/work/aurelia'; // the Aurelia fine jewellery concept site
@@ -318,138 +320,6 @@ export const workProjects: WorkProject[] = [
     services: ['Design', 'Development'],
     link: 'https://www.chiranvifarm.com/',
   },
-  // A concept site (no client yet), so a line about it instead of a review – one page, 1440 × 6792
-  {
-    id: 'sereno-dental-website',
-    category: 'websites',
-    client: 'Sereno Dental',
-    title: 'Dental clinic website · Concept',
-    media: [
-      {
-        image: `${SERENO}/desktop-cover.webp`,
-        tour: {
-          device: 'browser',
-          site: 'dental-clinic-4s9g.vercel.app',
-          pages: [{ path: '/', image: `${SERENO}/desktop-home.webp`, width: 1440, height: 6792 }],
-        },
-        alt: 'The Sereno Dental website scrolling from its tooth hero through treatments, dentists, first visit, reviews and booking',
-      },
-    ],
-    summary:
-      'A calm one-page site for a family dental clinic, from treatments and dentists to WhatsApp booking.',
-    services: ['Design', 'Development'],
-    link: SERENO_SITE,
-  },
-  // Another concept site, built around scroll animations – its page is each distinct screen of the
-  // scroll, one after another (17 screens, 1200 × 12596)
-  {
-    id: 'ascend-real-estate-website',
-    category: 'websites',
-    client: 'Ascend Real Estate',
-    title: 'Luxury homes website · Concept',
-    media: [
-      {
-        image: `${ASCEND}/desktop-cover.webp`,
-        tour: {
-          device: 'browser',
-          site: 'real-estate-six-roan-47.vercel.app',
-          pages: [{ path: '/', image: `${ASCEND}/desktop-home.webp`, width: 1200, height: 12596 }],
-        },
-        alt: 'The Ascend Real Estate website scrolling from its villa hero through the build story, the team, past homes and a consultation call to action',
-      },
-    ],
-    summary:
-      'A cinematic one-page site for a Bengaluru home builder: each scroll tells the build story, from plan to handover.',
-    services: ['Design', 'Development'],
-    link: ASCEND_SITE,
-  },
-  // Concept sites (no client yet) – one page each: Lexora 1440 × 6382, Aurelia 1440 × 8134
-  {
-    id: 'lexora-website',
-    category: 'websites',
-    client: 'Lexora',
-    title: 'Law firm website · Concept',
-    media: [
-      {
-        image: `${LEXORA}/desktop-cover.webp`,
-        tour: {
-          device: 'browser',
-          site: 'law-firm-gamma-eight.vercel.app',
-          pages: [{ path: '/', image: `${LEXORA}/desktop-home.webp`, width: 1440, height: 6382 }],
-        },
-        alt: 'The Lexora law firm website scrolling from its Lady Justice hero through the partners, how a case runs, past victories, client reviews and a consultation form',
-      },
-    ],
-    summary:
-      'A calm, trustworthy site for a partner-led law firm: the team, how a case runs and a consultation form.',
-    services: ['Design', 'Development'],
-    link: LEXORA_SITE,
-  },
-  {
-    id: 'aurelia-website',
-    category: 'websites',
-    client: 'Aurelia',
-    title: 'Fine jewellery website · Concept',
-    media: [
-      {
-        image: `${AURELIA}/desktop-cover.webp`,
-        tour: {
-          device: 'browser',
-          site: 'jewellery-2vyt.vercel.app',
-          pages: [{ path: '/', image: `${AURELIA}/desktop-home.webp`, width: 1440, height: 8134 }],
-        },
-        alt: 'The Aurelia jewellery website scrolling through its collections, bridal story, best-sellers, offers, the bespoke journey and testimonials',
-      },
-    ],
-    summary:
-      'A rich one-page store for fine jewellery: collections, best-sellers and a bespoke design journey, in a luxe palette.',
-    services: ['Design', 'Development'],
-    link: AURELIA_SITE,
-  },
-  // Concept site (no client yet) – one page, 1440 × 6572
-  {
-    id: 'carrivo-website',
-    category: 'websites',
-    client: 'Carrivo',
-    title: 'Logistics website · Concept',
-    media: [
-      {
-        image: `${CARRIVO}/desktop-cover.webp`,
-        tour: {
-          device: 'browser',
-          site: 'logisticstransportations-ut17-dbce966k4.vercel.app',
-          pages: [{ path: '/', image: `${CARRIVO}/desktop-home.webp`, width: 1440, height: 6572 }],
-        },
-        alt: 'The Carrivo logistics website scrolling from its shipping-container hero through how it works, services, global trade routes, testimonials and a quote call to action',
-      },
-    ],
-    summary:
-      'A bold site for a freight company: road, sea and air services, trade routes and a free-quote button.',
-    services: ['Design', 'Development'],
-    link: CARRIVO_SITE,
-  },
-  // Concept site (no client yet) – one page, 1440 × 7973
-  {
-    id: 'lumen-website',
-    category: 'websites',
-    client: 'Lumen Architects',
-    title: 'Architecture studio website · Concept',
-    media: [
-      {
-        image: `${LUMEN}/desktop-cover.webp`,
-        tour: {
-          device: 'browser',
-          site: 'architecture-beta-ruby.vercel.app',
-          pages: [{ path: '/', image: `${LUMEN}/desktop-home.webp`, width: 1440, height: 7973 }],
-        },
-        alt: 'The Lumen Architects website scrolling from its sketched floor-plan hero through the project gallery, services, the five-step process, the client portal app, reviews and a call to action',
-      },
-    ],
-    summary:
-      'A warm site for a design-and-build studio: services, a clear five-step process and a client portal to follow the build.',
-    services: ['Design', 'Development'],
-    link: LUMEN_SITE,
-  },
   {
     id: 'stellar-23-resorts-website',
     category: 'websites',
@@ -601,137 +471,6 @@ export const workProjects: WorkProject[] = [
     },
     services: ['UI/UX', 'Mobile design'],
     link: 'https://www.chiranvifarm.com/',
-  },
-  // The same concept site on a phone – 600 × 10557
-  {
-    id: 'sereno-dental-mobile',
-    category: 'ui-ux',
-    client: 'Sereno Dental',
-    title: 'Mobile clinic experience · Concept',
-    media: [
-      {
-        image: `${SERENO}/mobile-cover.webp`,
-        tour: {
-          device: 'phone',
-          site: 'dental-clinic-4s9g.vercel.app',
-          pages: [{ path: '/', image: `${SERENO}/mobile-home.webp`, width: 600, height: 10557 }],
-        },
-        alt: 'The Sereno Dental website on a phone, scrolling through treatments, dentists, reviews, FAQs and booking',
-      },
-    ],
-    summary:
-      'Built for the phone first: clear sections, answers to common worries up front and WhatsApp booking a tap away.',
-    services: ['UI/UX', 'Mobile design'],
-    link: SERENO_SITE,
-  },
-  // The same concept site on a phone – 18 screens, 430 × 16155
-  {
-    id: 'ascend-real-estate-mobile',
-    category: 'ui-ux',
-    client: 'Ascend Real Estate',
-    title: 'Mobile home-buying experience · Concept',
-    media: [
-      {
-        image: `${ASCEND}/mobile-cover.webp`,
-        tour: {
-          device: 'phone',
-          site: 'real-estate-six-roan-47.vercel.app',
-          pages: [{ path: '/', image: `${ASCEND}/mobile-home.webp`, width: 430, height: 16155 }],
-        },
-        alt: 'The Ascend Real Estate website on a phone, scrolling through the build story, past homes and a call to book a consultation',
-      },
-    ],
-    summary:
-      'Full-screen moments sized for the phone, with a clear path from first look to booking a free consultation.',
-    services: ['UI/UX', 'Mobile design'],
-    link: ASCEND_SITE,
-  },
-  // The same concept sites on a phone – Lexora 600 × 11398, Aurelia 600 × 15823
-  {
-    id: 'lexora-mobile',
-    category: 'ui-ux',
-    client: 'Lexora',
-    title: 'Mobile law firm experience · Concept',
-    media: [
-      {
-        image: `${LEXORA}/mobile-cover.webp`,
-        tour: {
-          device: 'phone',
-          site: 'law-firm-gamma-eight.vercel.app',
-          pages: [{ path: '/', image: `${LEXORA}/mobile-home.webp`, width: 600, height: 11398 }],
-        },
-        alt: 'The Lexora law firm website on a phone, scrolling through the partners, the four steps of a case, client reviews and the consultation form',
-      },
-    ],
-    summary:
-      'Built for the phone: every step from first call to final word is clear, and the consultation form is a thumb away.',
-    services: ['UI/UX', 'Mobile design'],
-    link: LEXORA_SITE,
-  },
-  {
-    id: 'aurelia-mobile',
-    category: 'ui-ux',
-    client: 'Aurelia',
-    title: 'Mobile jewellery shopping · Concept',
-    media: [
-      {
-        image: `${AURELIA}/mobile-cover.webp`,
-        tour: {
-          device: 'phone',
-          site: 'jewellery-2vyt.vercel.app',
-          pages: [{ path: '/', image: `${AURELIA}/mobile-home.webp`, width: 600, height: 15823 }],
-        },
-        alt: 'The Aurelia jewellery website on a phone, scrolling through collections, best-sellers, offers, the bespoke journey and FAQs',
-      },
-    ],
-    summary:
-      'Collections, offers and the bespoke journey stacked for easy scrolling, from first look to designing your own piece.',
-    services: ['UI/UX', 'Mobile design'],
-    link: AURELIA_SITE,
-  },
-  // The same concept site on a phone – 600 × 11645
-  {
-    id: 'carrivo-mobile',
-    category: 'ui-ux',
-    client: 'Carrivo',
-    title: 'Mobile logistics experience · Concept',
-    media: [
-      {
-        image: `${CARRIVO}/mobile-cover.webp`,
-        tour: {
-          device: 'phone',
-          site: 'logisticstransportations-ut17-dbce966k4.vercel.app',
-          pages: [{ path: '/', image: `${CARRIVO}/mobile-home.webp`, width: 600, height: 11645 }],
-        },
-        alt: 'The Carrivo logistics website on a phone, scrolling through the pickup search, how it works, services, trade routes and testimonials',
-      },
-    ],
-    summary:
-      'Pickup and drop-off search up front, then each step of the delivery laid out clearly for the phone.',
-    services: ['UI/UX', 'Mobile design'],
-    link: CARRIVO_SITE,
-  },
-  // The same concept site on a phone – 600 × 15091
-  {
-    id: 'lumen-mobile',
-    category: 'ui-ux',
-    client: 'Lumen Architects',
-    title: 'Mobile architecture experience · Concept',
-    media: [
-      {
-        image: `${LUMEN}/mobile-cover.webp`,
-        tour: {
-          device: 'phone',
-          site: 'architecture-beta-ruby.vercel.app',
-          pages: [{ path: '/', image: `${LUMEN}/mobile-home.webp`, width: 600, height: 15091 }],
-        },
-        alt: 'The Lumen Architects website on a phone, scrolling through services, each step of the build, the client portal and reviews',
-      },
-    ],
-    summary:
-      'Services and every step of the build stacked for the thumb, with the client portal and a call to the studio close at hand.',
-    services: ['UI/UX', 'Mobile design'],
-    link: LUMEN_SITE,
   },
   {
     id: 'stellar-23-resorts-mobile',
@@ -979,5 +718,274 @@ export const workProjects: WorkProject[] = [
       role: 'Founder, Sharavati',
     },
     services: ['Packaging design', 'Label design'],
+  },
+
+  // ---------- Landing Pages ----------
+  // Concept sites (no client yet, so a line about each instead of a review), one strip each: the
+  // website in a browser, then the same site on phones. Newest first. Scroll-animated sites (Ascend)
+  // show each distinct screen of the scroll, one after another.
+  {
+    id: 'lumen-website',
+    category: 'landing-pages',
+    client: 'Lumen Architects',
+    title: 'Architecture studio website · Concept',
+    ratio: 16 / 10, // a browser window
+    media: [
+      {
+        image: `${LUMEN}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'architecture-beta-ruby.vercel.app',
+          pages: [{ path: '/', image: `${LUMEN}/desktop-home.webp`, width: 1440, height: 7973 }],
+        },
+        alt: 'The Lumen Architects website scrolling from its sketched floor-plan hero through the project gallery, services, the five-step process, the client portal app, reviews and a call to action',
+      },
+    ],
+    summary:
+      'A warm site for a design-and-build studio: services, a clear five-step process and a client portal to follow the build.',
+    services: ['Design', 'Development'],
+    link: LUMEN_SITE,
+  },
+  {
+    id: 'lumen-mobile',
+    category: 'landing-pages',
+    client: 'Lumen Architects',
+    title: 'Mobile architecture experience · Concept',
+    ratio: 4 / 3, // three phones
+    media: [
+      {
+        image: `${LUMEN}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'architecture-beta-ruby.vercel.app',
+          pages: [{ path: '/', image: `${LUMEN}/mobile-home.webp`, width: 600, height: 15091 }],
+        },
+        alt: 'The Lumen Architects website on a phone, scrolling through services, each step of the build, the client portal and reviews',
+      },
+    ],
+    summary:
+      'Services and every step of the build stacked for the thumb, with the client portal and a call to the studio close at hand.',
+    services: ['UI/UX', 'Mobile design'],
+    link: LUMEN_SITE,
+  },
+  {
+    id: 'sereno-dental-website',
+    category: 'landing-pages',
+    client: 'Sereno Dental',
+    title: 'Dental clinic website · Concept',
+    ratio: 16 / 10, // a browser window
+    media: [
+      {
+        image: `${SERENO}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'dental-clinic-4s9g.vercel.app',
+          pages: [{ path: '/', image: `${SERENO}/desktop-home.webp`, width: 1440, height: 6792 }],
+        },
+        alt: 'The Sereno Dental website scrolling from its tooth hero through treatments, dentists, first visit, reviews and booking',
+      },
+    ],
+    summary:
+      'A calm one-page site for a family dental clinic, from treatments and dentists to WhatsApp booking.',
+    services: ['Design', 'Development'],
+    link: SERENO_SITE,
+  },
+  {
+    id: 'sereno-dental-mobile',
+    category: 'landing-pages',
+    client: 'Sereno Dental',
+    title: 'Mobile clinic experience · Concept',
+    ratio: 4 / 3, // three phones
+    media: [
+      {
+        image: `${SERENO}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'dental-clinic-4s9g.vercel.app',
+          pages: [{ path: '/', image: `${SERENO}/mobile-home.webp`, width: 600, height: 10557 }],
+        },
+        alt: 'The Sereno Dental website on a phone, scrolling through treatments, dentists, reviews, FAQs and booking',
+      },
+    ],
+    summary:
+      'Built for the phone first: clear sections, answers to common worries up front and WhatsApp booking a tap away.',
+    services: ['UI/UX', 'Mobile design'],
+    link: SERENO_SITE,
+  },
+  {
+    id: 'ascend-real-estate-website',
+    category: 'landing-pages',
+    client: 'Ascend Real Estate',
+    title: 'Luxury homes website · Concept',
+    ratio: 16 / 10, // a browser window
+    media: [
+      {
+        image: `${ASCEND}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'real-estate-y87k.vercel.app',
+          pages: [{ path: '/', image: `${ASCEND}/desktop-home.webp`, width: 1200, height: 15000 }],
+        },
+        alt: 'The Ascend Real Estate website scrolling from its villa hero through the build story from plan to handover, the team since 2014, homes they have built and a call to book a site visit',
+      },
+    ],
+    summary:
+      'A cinematic one-page site for a Bengaluru home builder: each scroll tells the build story, from plan to handover.',
+    services: ['Design', 'Development'],
+    link: ASCEND_SITE,
+  },
+  {
+    id: 'ascend-real-estate-mobile',
+    category: 'landing-pages',
+    client: 'Ascend Real Estate',
+    title: 'Mobile home-buying experience · Concept',
+    ratio: 4 / 3, // three phones
+    media: [
+      {
+        image: `${ASCEND}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'real-estate-y87k.vercel.app',
+          pages: [{ path: '/', image: `${ASCEND}/mobile-home.webp`, width: 430, height: 15827 }],
+        },
+        alt: 'The Ascend Real Estate website on a phone, scrolling through the build story, the team, homes they have built and a call to book a site visit',
+      },
+    ],
+    summary:
+      'Full-screen moments sized for the phone, with a clear path from first look to booking a free consultation.',
+    services: ['UI/UX', 'Mobile design'],
+    link: ASCEND_SITE,
+  },
+  {
+    id: 'lexora-website',
+    category: 'landing-pages',
+    client: 'Lexora',
+    title: 'Law firm website · Concept',
+    ratio: 16 / 10, // a browser window
+    media: [
+      {
+        image: `${LEXORA}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'law-firm-gamma-eight.vercel.app',
+          pages: [{ path: '/', image: `${LEXORA}/desktop-home.webp`, width: 1440, height: 6382 }],
+        },
+        alt: 'The Lexora law firm website scrolling from its Lady Justice hero through the partners, how a case runs, past victories, client reviews and a consultation form',
+      },
+    ],
+    summary:
+      'A calm, trustworthy site for a partner-led law firm: the team, how a case runs and a consultation form.',
+    services: ['Design', 'Development'],
+    link: LEXORA_SITE,
+  },
+  {
+    id: 'lexora-mobile',
+    category: 'landing-pages',
+    client: 'Lexora',
+    title: 'Mobile law firm experience · Concept',
+    ratio: 4 / 3, // three phones
+    media: [
+      {
+        image: `${LEXORA}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'law-firm-gamma-eight.vercel.app',
+          pages: [{ path: '/', image: `${LEXORA}/mobile-home.webp`, width: 600, height: 11398 }],
+        },
+        alt: 'The Lexora law firm website on a phone, scrolling through the partners, the four steps of a case, client reviews and the consultation form',
+      },
+    ],
+    summary:
+      'Built for the phone: every step from first call to final word is clear, and the consultation form is a thumb away.',
+    services: ['UI/UX', 'Mobile design'],
+    link: LEXORA_SITE,
+  },
+  {
+    id: 'aurelia-website',
+    category: 'landing-pages',
+    client: 'Aurelia',
+    title: 'Fine jewellery website · Concept',
+    ratio: 16 / 10, // a browser window
+    media: [
+      {
+        image: `${AURELIA}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'jewellery-2vyt.vercel.app',
+          pages: [{ path: '/', image: `${AURELIA}/desktop-home.webp`, width: 1440, height: 8134 }],
+        },
+        alt: 'The Aurelia jewellery website scrolling through its collections, bridal story, best-sellers, offers, the bespoke journey and testimonials',
+      },
+    ],
+    summary:
+      'A rich one-page store for fine jewellery: collections, best-sellers and a bespoke design journey, in a luxe palette.',
+    services: ['Design', 'Development'],
+    link: AURELIA_SITE,
+  },
+  {
+    id: 'aurelia-mobile',
+    category: 'landing-pages',
+    client: 'Aurelia',
+    title: 'Mobile jewellery shopping · Concept',
+    ratio: 4 / 3, // three phones
+    media: [
+      {
+        image: `${AURELIA}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'jewellery-2vyt.vercel.app',
+          pages: [{ path: '/', image: `${AURELIA}/mobile-home.webp`, width: 600, height: 15823 }],
+        },
+        alt: 'The Aurelia jewellery website on a phone, scrolling through collections, best-sellers, offers, the bespoke journey and FAQs',
+      },
+    ],
+    summary:
+      'Collections, offers and the bespoke journey stacked for easy scrolling, from first look to designing your own piece.',
+    services: ['UI/UX', 'Mobile design'],
+    link: AURELIA_SITE,
+  },
+  {
+    id: 'carrivo-website',
+    category: 'landing-pages',
+    client: 'Carrivo',
+    title: 'Logistics website · Concept',
+    ratio: 16 / 10, // a browser window
+    media: [
+      {
+        image: `${CARRIVO}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'logisticstransportations-ut17-dbce966k4.vercel.app',
+          pages: [{ path: '/', image: `${CARRIVO}/desktop-home.webp`, width: 1440, height: 6572 }],
+        },
+        alt: 'The Carrivo logistics website scrolling from its shipping-container hero through how it works, services, global trade routes, testimonials and a quote call to action',
+      },
+    ],
+    summary:
+      'A bold site for a freight company: road, sea and air services, trade routes and a free-quote button.',
+    services: ['Design', 'Development'],
+    link: CARRIVO_SITE,
+  },
+  {
+    id: 'carrivo-mobile',
+    category: 'landing-pages',
+    client: 'Carrivo',
+    title: 'Mobile logistics experience · Concept',
+    ratio: 4 / 3, // three phones
+    media: [
+      {
+        image: `${CARRIVO}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'logisticstransportations-ut17-dbce966k4.vercel.app',
+          pages: [{ path: '/', image: `${CARRIVO}/mobile-home.webp`, width: 600, height: 11645 }],
+        },
+        alt: 'The Carrivo logistics website on a phone, scrolling through the pickup search, how it works, services, trade routes and testimonials',
+      },
+    ],
+    summary:
+      'Pickup and drop-off search up front, then each step of the delivery laid out clearly for the phone.',
+    services: ['UI/UX', 'Mobile design'],
+    link: CARRIVO_SITE,
   },
 ];

@@ -11,7 +11,13 @@ export type WorkHeroContent = {
   clients: WorkClientLogo[];
 };
 
-export type WorkCategoryId = 'logos' | 'graphic-design' | 'websites' | 'ui-ux' | 'videos';
+export type WorkCategoryId =
+  | 'logos'
+  | 'graphic-design'
+  | 'websites'
+  | 'ui-ux'
+  | 'videos'
+  | 'landing-pages';
 
 export type WorkCategory = {
   id: WorkCategoryId;
@@ -54,6 +60,9 @@ export type WorkProject = {
   id: string;
   category: WorkCategoryId;
   client: string;
+  // Shares one strip with the other projects of this group (e.g. 'Concept sites'), placed after
+  // the clients' strips; each project keeps its own title, summary and link inside it
+  group?: string;
   title: string;
   ratio?: number; // only when this piece isn't the shape of its category
   media: WorkMedia[]; // each one gets its own thumbnail – left empty, the project waits off the page

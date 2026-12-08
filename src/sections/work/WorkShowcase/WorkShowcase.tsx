@@ -37,14 +37,21 @@ type Slot = {
   projects: WorkProject[];
 };
 
+// The strip a project sits in: its group's (e.g. 'Concept sites') or else its client's
+const stripOf = (project: WorkProject) => project.group ?? project.client;
+
+// Every strip of a type split by client, in order: the clients first, then the groups
 const clientsOf = (projects: WorkProject[]) => [
-  ...new Set(projects.map((project) => project.client)),
+  ...new Set([
+    ...projects.filter((project) => !project.group).map(stripOf),
+    ...projects.filter((project) => project.group).map(stripOf),
+  ]),
 ];
 
 // Choosing a type opens it – a type split by client opens on its first client
 const openingOf = (panel: Panel): Open => ({
   category: panel.id,
-  client: panel.byClient ? panel.projects[0].client : undefined,
+  client: panel.byClient ? clientsOf(panel.projects)[0] : undefined,
 });
 
 // The portfolio on one screen: a row of filters (WorkFilters) and a tall panel per type of work, each
@@ -127,8 +134,11 @@ export default function WorkShowcase() {
         key: `${split.id}-${client}`,
         category: split.id,
         client,
-        label: `Project ${client}`,
-        projects: split.projects.filter((project) => project.client === client),
+        // A group's strip is named after the group alone ('Concept sites')
+        label: split.projects.some((project) => project.group === client)
+          ? client
+          : `Project ${client}`,
+        projects: split.projects.filter((project) => stripOf(project) === client),
       }))
     : PANELS.map((panel) => ({
         key: panel.id,
