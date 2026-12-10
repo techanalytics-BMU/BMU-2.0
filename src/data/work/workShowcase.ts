@@ -106,6 +106,8 @@ const CARRIVO = '/images/work/carrivo'; // the Carrivo logistics concept site
 const CARRIVO_SITE = 'https://logisticstransportations-ut17-dbce966k4.vercel.app/';
 const LUMEN = '/images/work/lumen'; // the Lumen Architects (design & build) concept site
 const LUMEN_SITE = 'https://architecture-beta-ruby.vercel.app/';
+const AUDITAHOLIC = '/images/work/auditaholic'; // the Auditaholic chartered accountants concept site
+const AUDITAHOLIC_SITE = 'https://ca-firm-rouge.vercel.app/';
 
 const EARTHELLA = '/images/work/earthella-nuts'; // logo and packaging posters
 const SHARAVATI = '/images/work/sharavati'; // logo and juice pouch posters
@@ -141,6 +143,7 @@ export const clientGradients: Record<string, string> = {
   Aurelia: 'linear-gradient(160deg, #6e1f2c, #2a0f16 50%, #10291f)',
   Carrivo: 'linear-gradient(160deg, #4e6b55, #1f3328 55%, #0e1712)',
   'Lumen Architects': 'linear-gradient(160deg, #6b7a2a, #2a3014 55%, #12161f)',
+  Auditaholic: 'linear-gradient(160deg, #6a4fd0, #2c2058 55%, #131120)',
 };
 export const FALLBACK_GRADIENT = 'linear-gradient(160deg, #4a5a3a, #161a12)';
 
@@ -722,8 +725,52 @@ export const workProjects: WorkProject[] = [
 
   // ---------- Landing Pages ----------
   // Concept sites (no client yet, so a line about each instead of a review), one strip each: the
-  // website in a browser, then the same site on phones. Newest first. Scroll-animated sites (Ascend)
+  // website in a browser, then the same site on phones. Order chosen by hand. Scroll-animated sites (Ascend)
   // show each distinct screen of the scroll, one after another.
+  {
+    id: 'ascend-real-estate-website',
+    category: 'landing-pages',
+    client: 'Ascend Real Estate',
+    title: 'Luxury homes website · Concept',
+    ratio: 16 / 10, // a browser window
+    media: [
+      {
+        image: `${ASCEND}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'real-estate-y87k.vercel.app',
+          pages: [{ path: '/', image: `${ASCEND}/desktop-home.webp`, width: 1200, height: 15000 }],
+        },
+        alt: 'The Ascend Real Estate website scrolling from its villa hero through the build story from plan to handover, the team since 2014, homes they have built and a call to book a site visit',
+      },
+    ],
+    summary:
+      'A cinematic one-page site for a Bengaluru home builder: each scroll tells the build story, from plan to handover.',
+    services: ['Design', 'Development'],
+    link: ASCEND_SITE,
+  },
+  {
+    id: 'ascend-real-estate-mobile',
+    category: 'landing-pages',
+    client: 'Ascend Real Estate',
+    title: 'Mobile home-buying experience · Concept',
+    ratio: 4 / 3, // three phones
+    media: [
+      {
+        image: `${ASCEND}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'real-estate-y87k.vercel.app',
+          pages: [{ path: '/', image: `${ASCEND}/mobile-home.webp`, width: 430, height: 15827 }],
+        },
+        alt: 'The Ascend Real Estate website on a phone, scrolling through the build story, the team, homes they have built and a call to book a site visit',
+      },
+    ],
+    summary:
+      'Full-screen moments sized for the phone, with a clear path from first look to booking a free consultation.',
+    services: ['UI/UX', 'Mobile design'],
+    link: ASCEND_SITE,
+  },
   {
     id: 'lumen-website',
     category: 'landing-pages',
@@ -813,50 +860,6 @@ export const workProjects: WorkProject[] = [
     link: SERENO_SITE,
   },
   {
-    id: 'ascend-real-estate-website',
-    category: 'landing-pages',
-    client: 'Ascend Real Estate',
-    title: 'Luxury homes website · Concept',
-    ratio: 16 / 10, // a browser window
-    media: [
-      {
-        image: `${ASCEND}/desktop-cover.webp`,
-        tour: {
-          device: 'browser',
-          site: 'real-estate-y87k.vercel.app',
-          pages: [{ path: '/', image: `${ASCEND}/desktop-home.webp`, width: 1200, height: 15000 }],
-        },
-        alt: 'The Ascend Real Estate website scrolling from its villa hero through the build story from plan to handover, the team since 2014, homes they have built and a call to book a site visit',
-      },
-    ],
-    summary:
-      'A cinematic one-page site for a Bengaluru home builder: each scroll tells the build story, from plan to handover.',
-    services: ['Design', 'Development'],
-    link: ASCEND_SITE,
-  },
-  {
-    id: 'ascend-real-estate-mobile',
-    category: 'landing-pages',
-    client: 'Ascend Real Estate',
-    title: 'Mobile home-buying experience · Concept',
-    ratio: 4 / 3, // three phones
-    media: [
-      {
-        image: `${ASCEND}/mobile-cover.webp`,
-        tour: {
-          device: 'phone',
-          site: 'real-estate-y87k.vercel.app',
-          pages: [{ path: '/', image: `${ASCEND}/mobile-home.webp`, width: 430, height: 15827 }],
-        },
-        alt: 'The Ascend Real Estate website on a phone, scrolling through the build story, the team, homes they have built and a call to book a site visit',
-      },
-    ],
-    summary:
-      'Full-screen moments sized for the phone, with a clear path from first look to booking a free consultation.',
-    services: ['UI/UX', 'Mobile design'],
-    link: ASCEND_SITE,
-  },
-  {
     id: 'lexora-website',
     category: 'landing-pages',
     client: 'Lexora',
@@ -899,6 +902,50 @@ export const workProjects: WorkProject[] = [
       'Built for the phone: every step from first call to final word is clear, and the consultation form is a thumb away.',
     services: ['UI/UX', 'Mobile design'],
     link: LEXORA_SITE,
+  },
+  {
+    id: 'carrivo-website',
+    category: 'landing-pages',
+    client: 'Carrivo',
+    title: 'Logistics website · Concept',
+    ratio: 16 / 10, // a browser window
+    media: [
+      {
+        image: `${CARRIVO}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'logisticstransportations-ut17-dbce966k4.vercel.app',
+          pages: [{ path: '/', image: `${CARRIVO}/desktop-home.webp`, width: 1440, height: 6572 }],
+        },
+        alt: 'The Carrivo logistics website scrolling from its shipping-container hero through how it works, services, global trade routes, testimonials and a quote call to action',
+      },
+    ],
+    summary:
+      'A bold site for a freight company: road, sea and air services, trade routes and a free-quote button.',
+    services: ['Design', 'Development'],
+    link: CARRIVO_SITE,
+  },
+  {
+    id: 'carrivo-mobile',
+    category: 'landing-pages',
+    client: 'Carrivo',
+    title: 'Mobile logistics experience · Concept',
+    ratio: 4 / 3, // three phones
+    media: [
+      {
+        image: `${CARRIVO}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'logisticstransportations-ut17-dbce966k4.vercel.app',
+          pages: [{ path: '/', image: `${CARRIVO}/mobile-home.webp`, width: 600, height: 11645 }],
+        },
+        alt: 'The Carrivo logistics website on a phone, scrolling through the pickup search, how it works, services, trade routes and testimonials',
+      },
+    ],
+    summary:
+      'Pickup and drop-off search up front, then each step of the delivery laid out clearly for the phone.',
+    services: ['UI/UX', 'Mobile design'],
+    link: CARRIVO_SITE,
   },
   {
     id: 'aurelia-website',
@@ -945,47 +992,47 @@ export const workProjects: WorkProject[] = [
     link: AURELIA_SITE,
   },
   {
-    id: 'carrivo-website',
+    id: 'auditaholic-website',
     category: 'landing-pages',
-    client: 'Carrivo',
-    title: 'Logistics website · Concept',
+    client: 'Auditaholic',
+    title: 'Chartered accountants website · Concept',
     ratio: 16 / 10, // a browser window
     media: [
       {
-        image: `${CARRIVO}/desktop-cover.webp`,
+        image: `${AUDITAHOLIC}/desktop-cover.webp`,
         tour: {
           device: 'browser',
-          site: 'logisticstransportations-ut17-dbce966k4.vercel.app',
-          pages: [{ path: '/', image: `${CARRIVO}/desktop-home.webp`, width: 1440, height: 6572 }],
+          site: 'ca-firm-rouge.vercel.app',
+          pages: [{ path: '/', image: `${AUDITAHOLIC}/desktop-home.webp`, width: 1440, height: 7251 }],
         },
-        alt: 'The Carrivo logistics website scrolling from its shipping-container hero through how it works, services, global trade routes, testimonials and a quote call to action',
+        alt: 'The Auditaholic website scrolling from its arched photo hero through the firm’s commitments, the mapped-out services, the three-step process, industries, articles and a consultation banner',
       },
     ],
     summary:
-      'A bold site for a freight company: road, sea and air services, trade routes and a free-quote button.',
+      'A calm violet site for a chartered accountancy firm: mapped-out services, a three-step process and tax articles.',
     services: ['Design', 'Development'],
-    link: CARRIVO_SITE,
+    link: AUDITAHOLIC_SITE,
   },
   {
-    id: 'carrivo-mobile',
+    id: 'auditaholic-mobile',
     category: 'landing-pages',
-    client: 'Carrivo',
-    title: 'Mobile logistics experience · Concept',
+    client: 'Auditaholic',
+    title: 'Mobile accounting experience · Concept',
     ratio: 4 / 3, // three phones
     media: [
       {
-        image: `${CARRIVO}/mobile-cover.webp`,
+        image: `${AUDITAHOLIC}/mobile-cover.webp`,
         tour: {
           device: 'phone',
-          site: 'logisticstransportations-ut17-dbce966k4.vercel.app',
-          pages: [{ path: '/', image: `${CARRIVO}/mobile-home.webp`, width: 600, height: 11645 }],
+          site: 'ca-firm-rouge.vercel.app',
+          pages: [{ path: '/', image: `${AUDITAHOLIC}/mobile-home.webp`, width: 600, height: 14769 }],
         },
-        alt: 'The Carrivo logistics website on a phone, scrolling through the pickup search, how it works, services, trade routes and testimonials',
+        alt: 'The Auditaholic website on a phone, scrolling through services, the three-step process, industries, articles and booking a consultation',
       },
     ],
     summary:
-      'Pickup and drop-off search up front, then each step of the delivery laid out clearly for the phone.',
+      'Every service and the path to filing in one clear column, with booking a consultation never far from the thumb.',
     services: ['UI/UX', 'Mobile design'],
-    link: CARRIVO_SITE,
+    link: AUDITAHOLIC_SITE,
   },
 ];
