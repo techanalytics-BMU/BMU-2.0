@@ -30,6 +30,8 @@ export function blockText(block: BlogBlock): string {
       return block.caption ?? '';
     case 'services':
       return block.items.map((item) => `${item.name} ${item.reason}`).join(' ');
+    case 'faqs':
+      return '';
     case 'cta':
       return `${block.text} ${block.buttonText}`;
     default:
@@ -88,6 +90,7 @@ function rawText(block: BlogBlock): string {
       return [...block.headers, ...block.rows.flat()].join(' ');
     case 'image':
     case 'services':
+    case 'faqs':
       return '';
     case 'cta':
       return block.text;

@@ -34,7 +34,8 @@ export const dashboardBlogEditor: DashboardBlogEditorContent = {
     unpublishButton: 'Unpublish',
     unpublishing: 'Unpublishing…',
     cancel: 'Cancel',
-    import: 'Import from template',
+    import: 'Import',
+    template: 'Template',
     reload: 'Reload',
     viewOnSite: 'View on site',
   },
@@ -85,6 +86,8 @@ export const dashboardBlogEditor: DashboardBlogEditorContent = {
       paragraph: 'Paragraph',
       list: 'List',
       table: 'Table',
+      answer: '“In short” box',
+      faqs: 'FAQs position',
       tip: 'Tip box',
       warning: 'Warning box',
       image: 'Image',
@@ -100,6 +103,8 @@ export const dashboardBlogEditor: DashboardBlogEditorContent = {
       paragraph: 'Paragraph',
       list: 'List',
       table: 'Table',
+      answer: 'In short',
+      faqs: 'FAQs',
       tip: 'Tip',
       warning: 'Warning',
       image: 'Image',
@@ -112,6 +117,7 @@ export const dashboardBlogEditor: DashboardBlogEditorContent = {
     hints: {
       intro: 'The opening paragraph – put the main keyword in the first sentence.',
       list: 'One item per line.',
+      answer: 'A 40–60 word summary that works on its own.',
       services: 'Cards linking to BMU service pages, with one line on why each fits.',
       cta: 'A box with a button – end every post with one.',
     },
@@ -142,6 +148,8 @@ export const dashboardBlogEditor: DashboardBlogEditorContent = {
     ctaText: 'Text',
     ctaButton: 'Button text',
     ctaLink: 'Button link',
+    faqsHere:
+      'The FAQs you write at the bottom of this page appear here in the article. Remove this block to show them at the end.',
     empty: 'Start writing – add your first block.',
   },
   image: {
@@ -185,13 +193,39 @@ export const dashboardBlogEditor: DashboardBlogEditorContent = {
     alsoOnAdd: 'Add a link',
     alsoOnRemove: 'Remove this link',
   },
+  templates: {
+    heading: 'Choose a template',
+    text: 'It lays out the sections for you, with a hint on each one. You can still add, move or remove blocks.',
+    textAdding: 'Nothing you’ve written is removed – the template’s sections are added under it.',
+    keep: 'Keep the post as it is.',
+  },
+  // Import only accepts an article of the post's own template – {template} is its name
   importDialog: {
-    title: 'Import from template',
-    text: 'Paste a post written in the blog template (export const post = { … }). It replaces what’s in the editor now.',
-    placeholder: 'export const post = {\n  slug: "…",\n  title: "…",\n  …\n};',
+    title: 'Import a post – {template}',
+    text: {
+      standard: 'Paste the finished post in the standard blog template (export const post = { … }).',
+      'query-fan-out': 'Paste the HTML of a finished Query Fan Out article (<article> … </article>).',
+      'llm-structure': 'Paste the HTML of a finished LLM Structure article (<article> … </article>).',
+    },
+    replaces: 'It replaces what’s in the editor now.',
+    placeholder: {
+      standard: 'export const post = {\n  title: "…",\n  content: [ … ],\n  faqs: [ … ],\n};',
+      'query-fan-out':
+        '<article>\n  <h1>…</h1>\n  <p>… Below we answer five questions.</p>\n  <h2>What is …?</h2>\n  <p>…</p>\n  …\n</article>',
+      'llm-structure':
+        '<article>\n  <h1>…</h1>\n  <p>…</p>\n  <div class="quick-answer">\n    <p><strong>In short:</strong> …</p>\n  </div>\n  …\n</article>',
+    },
+    wrongKind:
+      'This post follows the {other} template, but you chose {template}. Paste a post in the {template} template, or switch the template to {other} first.',
+    unknownKind: 'This post doesn’t follow the {template} template.',
+    needs: {
+      standard: 'It should start with “export const post”.',
+      'query-fan-out': 'It should have the template’s question headings (What is …?, How much does … cost?).',
+      'llm-structure': 'It should have the “In short” box and the template’s headings.',
+    },
     import: 'Import',
     cancel: 'Cancel',
-    failed: 'This couldn’t be read. Check that the whole post was pasted, from { to }.',
+    failed: 'This couldn’t be read. Check that the whole post was pasted, from start to end.',
     done: 'Imported. Check these:',
   },
   leaveWarning: 'You have unsaved changes. Leave anyway?',

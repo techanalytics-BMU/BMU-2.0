@@ -1,4 +1,5 @@
 import type { BlogBlock, BlogFaq } from '@/types/blog';
+import { blankParts, leftoverInstruction } from './placeholders';
 import { blockText, linksIn, wordCount } from './text';
 
 // The editor's SEO checklist and the few things a post must have before it's published.
@@ -90,5 +91,11 @@ export function missingEssentials(post: DraftPost): string[] {
   if (post.content.some((block) => block.type === 'image' && block.src && !block.alt.trim())) {
     missing.push('alt text on every image');
   }
+  // Template parts nobody has written yet
+  const blank = blankParts(post.content);
+  if (blank === 1) missing.push('text in the empty template block (or remove it)');
+  if (blank > 1) missing.push(`text in the ${blank} empty template blocks (or remove them)`);
+  const instruction = leftoverInstruction(post);
+  if (instruction) missing.push(`your own words in place of “${instruction}”`);
   return missing;
 }

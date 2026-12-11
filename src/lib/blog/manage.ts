@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { canWriteBlog, getProfile } from '@/lib/auth/session';
+import { blogTemplates } from '@/data/dashboard/blogTemplates';
 import { deleteFromBin } from '@/lib/blog/bin';
 import { BIN_DAYS, binCutoff } from '@/lib/blog/posts';
 import { missingEssentials } from '@/lib/blog/seo';
@@ -72,6 +73,14 @@ function image(value: unknown) {
 }
 
 function cleanBlock(raw: unknown): BlogBlock | null {
+  const block = cleanContent(raw);
+  const hint = text((raw as { hint?: unknown } | null)?.hint, 400); // a template's instruction
+  const template = (raw as { template?: unknown } | null)?.template;
+  const known = blogTemplates.find(({ id }) => id === template)?.id;
+  return block && { ...block, ...(hint && { hint }), ...(known && { template: known }) };
+}
+
+function cleanContent(raw: unknown): BlogBlock | null {
   const block = (raw ?? {}) as Record<string, unknown>;
   const list = (value: unknown, max: number) =>
     Array.isArray(value) ? value.map((item) => text(item, max)).slice(0, 100) : [];
@@ -79,10 +88,13 @@ function cleanBlock(raw: unknown): BlogBlock | null {
   switch (block.type) {
     case 'intro':
     case 'paragraph':
+    case 'answer':
     case 'tip':
     case 'warning':
     case 'quote':
       return { type: block.type, text: text(block.text, 6000) };
+    case 'faqs':
+      return { type: 'faqs' };
     case 'h2':
     case 'h3':
       return { type: block.type, text: text(block.text, 200) };

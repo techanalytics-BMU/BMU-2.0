@@ -6,15 +6,19 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { useConfirm } from '@/components/dashboard/DashboardDialog/useConfirm';
 import DashboardIcon from '@/components/dashboard/DashboardIcon/DashboardIcon';
 import menu from '@/components/dashboard/DashboardPopover/DashboardPopover.module.css';
+import { blogTemplates, type BlogTemplate } from '@/data/dashboard/blogTemplates';
 import { dashboardBlogEditor } from '@/data/dashboard/dashboardBlogEditor';
 import { useDismiss } from '@/hooks/useDismiss';
 import { deletePost, savePost, unpublishPost, type PostInput } from '@/lib/blog/manage';
+import { isUntouched } from '@/lib/blog/placeholders';
 import { importTemplate } from '@/lib/blog/template';
+import { kindOfImport, templateOfPost, withTemplate } from '@/lib/blog/templateKind';
 import { slugify } from '@/lib/blog/text';
 import { formatDateTime } from '@/lib/leads/format';
-import type { BlogBlock, BlogPost } from '@/types/blog';
+import type { BlogBlock, BlogPost, BlogTemplateId } from '@/types/blog';
 import BlogBlockCard, { emptyBlock, type ServiceOption } from './BlogBlockCard';
 import BlogSeoPanel from './BlogSeoPanel';
+import BlogTemplatePicker from './BlogTemplatePicker';
 import styles from './DashboardBlogEditor.module.css';
 
 type Props = {
@@ -33,11 +37,13 @@ const BLOCK_TYPES: BlogBlock['type'][] = [
   'paragraph',
   'list',
   'table',
+  'answer',
   'tip',
   'warning',
   'image',
   'quote',
   'services',
+  'faqs',
   'cta',
 ];
 
@@ -58,6 +64,8 @@ const inputOf = (post: BlogPost): PostInput => ({
   faqs: post.faqs,
   syndication: post.syndication ?? [],
 });
+
+const findTemplate = (id: BlogTemplateId) => blogTemplates.find((template) => template.id === id)!;
 
 /** 'YYYY-MM-DDTHH:mm' in the browser's time, for <input type="datetime-local"> */
 const localInputValue = (date: Date) =>
@@ -82,10 +90,18 @@ export default function DashboardBlogEditor({ post: initial, isNew = false, serv
   const [menuOpen, setMenuOpen] = useState(false);
   const [scheduling, setScheduling] = useState(false);
   const [scheduleAt, setScheduleAt] = useState(() => localInputValue(new Date(Date.now() + 86400000)));
+  // A new post starts by choosing a template – then the editor opens
+  const [starting, setStarting] = useState(canWrite && isNew);
+  // The template this post uses (null: not chosen yet) – Import only accepts an article of this kind
+  const [template, setTemplate] = useState<BlogTemplate | null>(() =>
+    isNew ? null : findTemplate(templateOfPost(initial.content))
+  );
+  // "Choose a template" inside the editor – opened by the Template button
+  const [pickingTemplate, setPickingTemplate] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState('');
   const [importNotes, setImportNotes] = useState<string[] | null>(null);
-  const [importError, setImportError] = useState(false);
+  const [importError, setImportError] = useState('');
   const [pending, startTransition] = useTransition();
   const menuRef = useRef<HTMLDivElement>(null);
   const closeMenu = useCallback(() => {
@@ -112,6 +128,27 @@ export default function DashboardBlogEditor({ post: initial, isNew = false, serv
   };
   const setBlocks = (update: (blocks: BlogBlock[]) => BlogBlock[]) =>
     change({ content: update(post.content) });
+
+  // ---------- Templates ----------
+  // Never removes anything written: an empty post – or a template nobody has written in yet – is
+  // replaced, anything else gets the template's blocks under it
+  const replacesPost = isUntouched(post.content);
+  const pickTemplate = (template: BlogTemplate) => {
+    setPickingTemplate(false);
+    setTemplate(template);
+    if (!template.blocks.length && (!replacesPost || !post.content.length)) {
+      if (post.content.length) change({}); // saves the post's new template
+      return;
+    }
+    const written = post.faqs.filter((faq) => faq.question.trim() || faq.answer.trim());
+    change({
+      content: structuredClone(replacesPost ? template.blocks : [...post.content, ...template.blocks]),
+      faqs: written.length
+        ? written
+        : Array.from({ length: template.faqs }, () => ({ question: '', answer: '' })),
+    });
+    setActiveBlock(null);
+  };
 
   // ---------- Adding blocks ----------
   // The block being worked on (last one with the cursor in it) – the toolbar adds after it
@@ -142,16 +179,17 @@ export default function DashboardBlogEditor({ post: initial, isNew = false, serv
   const savedAt = useRef<string | null>(isNew ? null : initial.updated_at);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const edits = useRef(0); // counts changes, so typing during a save keeps "Unsaved changes"
-  const latest = useRef({ post, dirty, isLive, conflict, exists });
+  const latest = useRef({ post, dirty, isLive, conflict, exists, template });
   const mounted = useRef(true);
   const autosaveTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
-    latest.current = { post, dirty, isLive, conflict, exists };
+    latest.current = { post, dirty, isLive, conflict, exists, template };
   });
 
   const saveNow = useCallback(
     async (publish?: { at: string | null }) => {
-      const snapshot = latest.current.post;
+      const { post: current, template: chosen } = latest.current;
+      const snapshot = chosen ? { ...current, content: withTemplate(current.content, chosen.id) } : current;
       const editsAtStart = edits.current;
       setSaveState('saving');
       setError('');
@@ -315,24 +353,129 @@ export default function DashboardBlogEditor({ post: initial, isNew = false, serv
     });
   };
 
-  // ---------- Import from the template ----------
+  // ---------- Import ----------
+  const importFor = template ?? blogTemplates[0];
+  const importTitle = t.importDialog.title.replace('{template}', importFor.name);
+  const openImport = () => {
+    setImportNotes(null);
+    setImportError('');
+    setImportOpen(true);
+  };
   const runImport = () => {
     try {
       const imported = importTemplate(importText);
+      const kind = kindOfImport(importText, imported.content);
+      if (kind !== importFor.id) {
+        const { wrongKind, unknownKind, needs } = t.importDialog;
+        setImportError(
+          (kind ? wrongKind.replaceAll('{other}', findTemplate(kind).name) : `${unknownKind} ${needs[importFor.id]}`).replaceAll(
+            '{template}',
+            importFor.name
+          )
+        );
+        return;
+      }
       const { notes, author_name, ...fields } = imported;
-      change({ ...fields, author_name: author_name ?? post.author_name, slug: isLive ? post.slug : fields.slug });
-      setSlugEdited(true);
+      // What the pasted post doesn't have (an HTML article has no excerpt, cover …) stays as it is
+      const found = Object.fromEntries(
+        Object.entries(fields).filter(([, value]) => (Array.isArray(value) ? value.length : value))
+      ) as Partial<typeof fields>;
+      change({
+        ...found,
+        faqs: fields.faqs,
+        author_name: author_name ?? post.author_name,
+        slug: isLive ? post.slug : fields.slug || post.slug,
+      });
+      if (fields.slug) setSlugEdited(true);
+      setPickingTemplate(false);
       setImportNotes(notes);
       setImportText('');
-      setImportError(false);
+      setImportError('');
       if (!notes.length) setImportOpen(false);
     } catch {
       setImportNotes(null);
-      setImportError(true);
+      setImportError(t.importDialog.failed);
     }
   };
 
   // ---------- Layout ----------
+  const importDialog = importOpen && (
+    <div className={styles.overlay} onClick={(event) => event.target === event.currentTarget && setImportOpen(false)}>
+      <div className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="import-title">
+        <h2 id="import-title" className={styles.sectionTitle}>
+          {importTitle}
+        </h2>
+        <p className={styles.hint}>
+          {t.importDialog.text[importFor.id]}
+          {` ${t.importDialog.replaces}`}
+        </p>
+        {importNotes && importNotes.length > 0 ? (
+          <>
+            <p className={styles.notice}>{t.importDialog.done}</p>
+            <ul className={styles.notes}>
+              {importNotes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+            <button type="button" className={styles.primaryButton} onClick={() => setImportOpen(false)}>
+              OK
+            </button>
+          </>
+        ) : (
+          <>
+            <textarea
+              className={`${styles.textarea} ${styles.code}`}
+              rows={14}
+              value={importText}
+              placeholder={t.importDialog.placeholder[importFor.id]}
+              aria-label={importTitle}
+              onChange={(event) => {
+                setImportText(event.target.value);
+                setImportError('');
+              }}
+            />
+            {importError && (
+              <p className={styles.error} role="alert">
+                {importError}
+              </p>
+            )}
+            <div className={styles.rowButtons}>
+              <button type="button" className={styles.ghostButton} onClick={() => setImportOpen(false)}>
+                {t.importDialog.cancel}
+              </button>
+              <button type="button" className={styles.primaryButton} disabled={!importText.trim()} onClick={runImport}>
+                {t.importDialog.import}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
+  // A new post: the template comes first, the editor after it
+  if (starting) {
+    return (
+      <div className={styles.editor}>
+        <header className={styles.topbar}>
+          <Link href="/dashboard/blogs" className={styles.back}>
+            <DashboardIcon name="arrowLeft" size={16} />
+            {t.back}
+          </Link>
+        </header>
+        <div className={styles.start}>
+          <BlogTemplatePicker
+            adding={false}
+            onPick={(picked) => {
+              pickTemplate(picked);
+              setStarting(false);
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.editor}>
       <header className={styles.topbar}>
@@ -348,15 +491,24 @@ export default function DashboardBlogEditor({ post: initial, isNew = false, serv
         </span>
 
         <div className={styles.topActions}>
+          {canWrite && !isLive && (
+            <button
+              type="button"
+              className={styles.ghostButton}
+              aria-pressed={pickingTemplate}
+              onClick={() => {
+                if (!pickingTemplate) window.scrollTo({ top: 0, behavior: 'smooth' });
+                setPickingTemplate((open) => !open);
+              }}
+            >
+              {t.actions.template}
+            </button>
+          )}
           {canWrite && (
             <button
               type="button"
               className={styles.ghostButton}
-              onClick={() => {
-                setImportNotes(null);
-                setImportError(false);
-                setImportOpen(true);
-              }}
+              onClick={openImport}
             >
               {t.actions.import}
             </button>
@@ -530,6 +682,10 @@ export default function DashboardBlogEditor({ post: initial, isNew = false, serv
             style={{ fieldSizing: 'content' } as React.CSSProperties}
           />
 
+          {canWrite && !isLive && pickingTemplate && (
+            <BlogTemplatePicker adding={!replacesPost} onPick={pickTemplate} />
+          )}
+
           <div className={styles.blocks}>
             {post.content.length === 0 && <p className={styles.muted}>{t.blocks.empty}</p>}
             <BlockInserter at={0} onInsert={addBlock} />
@@ -619,58 +775,7 @@ export default function DashboardBlogEditor({ post: initial, isNew = false, serv
         />
       </fieldset>
 
-      {/* Import from the template */}
-      {importOpen && (
-        <div className={styles.overlay} onClick={(event) => event.target === event.currentTarget && setImportOpen(false)}>
-          <div className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="import-title">
-            <h2 id="import-title" className={styles.sectionTitle}>
-              {t.importDialog.title}
-            </h2>
-            <p className={styles.hint}>{t.importDialog.text}</p>
-            {importNotes && importNotes.length > 0 ? (
-              <>
-                <p className={styles.notice}>{t.importDialog.done}</p>
-                <ul className={styles.notes}>
-                  {importNotes.map((note) => (
-                    <li key={note}>{note}</li>
-                  ))}
-                </ul>
-                <button type="button" className={styles.primaryButton} onClick={() => setImportOpen(false)}>
-                  OK
-                </button>
-              </>
-            ) : (
-              <>
-                <textarea
-                  className={`${styles.textarea} ${styles.code}`}
-                  rows={14}
-                  value={importText}
-                  placeholder={t.importDialog.placeholder}
-                  aria-label={t.importDialog.title}
-                  onChange={(event) => {
-                    setImportText(event.target.value);
-                    setImportError(false);
-                  }}
-                />
-                {importError && (
-                  <p className={styles.error} role="alert">
-                    {t.importDialog.failed}
-                  </p>
-                )}
-                <div className={styles.rowButtons}>
-                  <button type="button" className={styles.ghostButton} onClick={() => setImportOpen(false)}>
-                    {t.importDialog.cancel}
-                  </button>
-                  <button type="button" className={styles.primaryButton} disabled={!importText.trim()} onClick={runImport}>
-                    {t.importDialog.import}
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-
+      {importDialog}
       {confirmDialog}
     </div>
   );

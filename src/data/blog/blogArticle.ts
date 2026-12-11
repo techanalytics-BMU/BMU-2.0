@@ -13,6 +13,7 @@ export const blogArticle: BlogArticleContent = {
     copyByHand: 'Press Ctrl+C (⌘C on a Mac) to copy the link',
   },
   alsoOn: 'Also on',
+  inShort: 'In short:',
   faqHeading: 'Frequently asked questions',
   relatedHeading: 'More from the blog',
   viewAll: { label: 'View all posts', href: '/blog' },

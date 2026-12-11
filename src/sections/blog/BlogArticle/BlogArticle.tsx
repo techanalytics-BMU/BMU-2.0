@@ -6,7 +6,7 @@ import { site } from '@/data/site';
 import { formatDate, relatedPosts, visualOf } from '@/lib/blog/posts';
 import { platformLabel, validLinks } from '@/lib/blog/syndication';
 import { slugify, withoutContentsList } from '@/lib/blog/text';
-import type { BlogBlock, BlogPost, BlogPostSummary } from '@/types/blog';
+import type { BlogBlock, BlogFaq, BlogPost, BlogPostSummary } from '@/types/blog';
 import BlogCard from '../BlogCard/BlogCard';
 import styles from './BlogArticle.module.css';
 import BlogReadingProgress from './BlogReadingProgress';
@@ -92,6 +92,16 @@ function Block({ block, id }: { block: BlogBlock; id?: string }) {
           </p>
         </aside>
       );
+    case 'answer':
+      return (
+        <aside className={styles.answer}>
+          <p>
+            <strong>{blogArticle.inShort}</strong> <BlogText text={block.text} />
+          </p>
+        </aside>
+      );
+    case 'faqs':
+      return null; // placed by the article itself
     case 'quote':
       return <blockquote className={styles.quote}>{block.text}</blockquote>;
     case 'image':
@@ -145,6 +155,25 @@ function Block({ block, id }: { block: BlogBlock; id?: string }) {
   }
 }
 
+function Faqs({ faqs }: { faqs: BlogFaq[] }) {
+  if (!faqs.length) return null;
+  return (
+    <section className={styles.faqs} aria-labelledby="faq-heading">
+      <h2 id="faq-heading" className={styles.h2}>
+        {blogArticle.faqHeading}
+      </h2>
+      {faqs.map((faq, i) => (
+        <details key={i} className={styles.faq} open={i === 0}>
+          <summary className={styles.faqQuestion}>{faq.question}</summary>
+          <p className={styles.faqAnswer}>
+            <BlogText text={faq.answer} />
+          </p>
+        </details>
+      ))}
+    </section>
+  );
+}
+
 type Props = {
   post: BlogPost;
   all: BlogPostSummary[]; // every published post – for "Keep reading" and the card colours
@@ -186,6 +215,7 @@ export default function BlogArticle({ post, all }: Props) {
   // A table of contents typed into the post ("In this article" + list) isn't shown
   const content = withoutContentsList(post.content);
   const ids = headingIds(content);
+  const faqsAt = content.findIndex((block) => block.type === 'faqs'); // -1: after the last block
   // Edited a day or more after publishing → show the update date too
   const updated =
     post.published_at &&
@@ -248,25 +278,11 @@ export default function BlogArticle({ post, all }: Props) {
 
       <div className={styles.layout}>
         <div id="article-body" className={styles.body}>
-          {content.map((block, i) => (
-            <Block key={i} block={block} id={ids[i]} />
-          ))}
-
-          {post.faqs.length > 0 && (
-            <section className={styles.faqs} aria-labelledby="faq-heading">
-              <h2 id="faq-heading" className={styles.h2}>
-                {t.faqHeading}
-              </h2>
-              {post.faqs.map((faq, i) => (
-                <details key={i} className={styles.faq} open={i === 0}>
-                  <summary className={styles.faqQuestion}>{faq.question}</summary>
-                  <p className={styles.faqAnswer}>
-                    <BlogText text={faq.answer} />
-                  </p>
-                </details>
-              ))}
-            </section>
+          {content.map((block, i) =>
+            i === faqsAt ? <Faqs key={i} faqs={post.faqs} /> : <Block key={i} block={block} id={ids[i]} />
           )}
+
+          {faqsAt < 0 && <Faqs faqs={post.faqs} />}
 
           {/* The same post on other platforms (set in the editor's "Also published on"), above Share */}
           {alsoOn.length > 0 && (

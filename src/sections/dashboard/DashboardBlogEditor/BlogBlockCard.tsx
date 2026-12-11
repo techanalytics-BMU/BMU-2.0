@@ -32,7 +32,7 @@ export default function BlogBlockCard(props: Props) {
     <div className={styles.block} data-type={block.type}>
       <div className={styles.blockHead}>
         <span className={styles.blockName}>{t.names[block.type]}</span>
-        {t.hints[block.type] && <span className={styles.blockHint}>{t.hints[block.type]}</span>}
+        {!block.hint && t.hints[block.type] && <span className={styles.blockHint}>{t.hints[block.type]}</span>}
         <div className={styles.blockTools}>
           <button type="button" className={styles.iconButton} disabled={isFirst} onClick={() => onMove(-1)} aria-label={t.moveUp} title={t.moveUp}>
             ↑
@@ -48,6 +48,7 @@ export default function BlogBlockCard(props: Props) {
           </button>
         </div>
       </div>
+      {block.hint && <p className={styles.templateHint}>{block.hint}</p>}
       <BlockFields {...props} />
     </div>
   );
@@ -60,6 +61,7 @@ function BlockFields({ block, postId, services, onChange }: Props) {
   switch (block.type) {
     case 'intro':
     case 'paragraph':
+    case 'answer':
     case 'tip':
     case 'warning':
       return (
@@ -70,6 +72,8 @@ function BlockFields({ block, postId, services, onChange }: Props) {
           onChange={(text) => onChange({ ...block, text })}
         />
       );
+    case 'faqs':
+      return <p className={styles.muted}>{t.faqsHere}</p>;
     case 'quote':
       return (
         <BlogTextArea
@@ -263,6 +267,8 @@ export function emptyBlock(type: BlogBlock['type']): BlogBlock {
       return { type, items: [''] };
     case 'table':
       return { type, headers: ['Detail', 'Information'], rows: [['', ''], ['', '']] };
+    case 'faqs':
+      return { type };
     case 'image':
       return { type, src: '', alt: '' };
     case 'services':

@@ -1,5 +1,5 @@
 import type { AppRole } from './auth';
-import type { BlogBlock } from './blog';
+import type { BlogBlock, BlogTemplateId } from './blog';
 import type { LeadRange, LeadSource, LeadStatus } from './leads';
 
 // ---------- The staff area's frame: sidebar, top bar, bell, user menu (src/data/dashboard/dashboardShell.ts) ----------
@@ -143,6 +143,7 @@ export type DashboardBlogEditorContent = {
     | 'unpublishing'
     | 'cancel'
     | 'import'
+    | 'template'
     | 'reload'
     | 'viewOnSite',
     string
@@ -192,6 +193,7 @@ export type DashboardBlogEditorContent = {
     | 'ctaText'
     | 'ctaButton'
     | 'ctaLink'
+    | 'faqsHere'
     | 'empty',
     string
   >;
@@ -236,10 +238,13 @@ export type DashboardBlogEditorContent = {
     | 'alsoOnRemove',
     string
   >;
+  // Choosing a template (the templates themselves: src/data/dashboard/blogTemplates.ts)
+  templates: Record<'heading' | 'text' | 'textAdding' | 'keep', string>;
   importDialog: Record<
-    'title' | 'text' | 'placeholder' | 'import' | 'cancel' | 'failed' | 'done',
-    string
-  >;
+    'title' | 'replaces' | 'wrongKind' | 'unknownKind' | 'import' | 'cancel' | 'failed' | 'done',
+    string // {template} and {other} are replaced
+  > &
+    Record<'text' | 'placeholder' | 'needs', Record<BlogTemplateId, string>>;
   leaveWarning: string;
 };
 

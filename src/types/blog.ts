@@ -2,13 +2,22 @@
 
 // The body of a post, block by block. Text in paragraphs, intros, lists, tips and warnings may use
 // **bold** and [links](/services/seo).
-export type BlogBlock =
+export type BlogBlock = BlogBlockContent & {
+  hint?: string; // a template's instruction, shown in the editor only
+  template?: BlogTemplateId; // on the first block: the template the post uses (what Import accepts)
+};
+
+export type BlogTemplateId = 'standard' | 'query-fan-out' | 'llm-structure';
+
+type BlogBlockContent =
   | { type: 'intro'; text: string } // the larger opening paragraph – main keyword in the first sentence
   | { type: 'h2'; text: string }
   | { type: 'h3'; text: string }
   | { type: 'paragraph'; text: string }
   | { type: 'list'; items: string[]; ordered?: boolean }
   | { type: 'table'; headers: string[]; rows: string[][] }
+  | { type: 'answer'; text: string } // the "In short" box: a summary that works on its own
+  | { type: 'faqs' } // the post's FAQs appear here (without it: after the last block)
   | { type: 'tip'; text: string } // 💡 green box
   | { type: 'warning'; text: string } // ⚠️ amber box
   | { type: 'image'; src: string; alt: string; caption?: string; credit?: string }
@@ -108,6 +117,7 @@ export type BlogArticleContent = {
     copyByHand: string; // shown when the browser blocks copying
   };
   alsoOn: string; // label of the links to the same post on other platforms
+  inShort: string; // starts the "In short" box
   faqHeading: string;
   relatedHeading: string; // above the three other posts
   viewAll: { label: string; href: string }; // beside that heading

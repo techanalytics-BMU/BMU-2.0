@@ -1,7 +1,8 @@
 import type { BlogBlock, BlogFaq } from '@/types/blog';
+import { importHtml, looksLikeHtml } from './importHtml';
 import { slugify, withoutContentsList } from './text';
 
-// "Import" in the editor: a post written in the blog template format (export const post = { … })
+// "Import" in the editor. An HTML article goes to importHtml.ts; here, a post written in the blog template format (export const post = { … })
 // is read and turned into the editor's fields. The text is never run as code – it's converted to
 // JSON (comments, unquoted keys, 'single quotes' and trailing commas handled) and then read.
 
@@ -151,6 +152,7 @@ function toBlock(raw: Record<string, unknown>, notes: string[]): BlogBlock | nul
 }
 
 export function importTemplate(source: string): ImportedPost {
+  if (looksLikeHtml(source)) return importHtml(source);
   const data = JSON.parse(toJson(source)) as Record<string, unknown>;
   const notes: string[] = [];
 

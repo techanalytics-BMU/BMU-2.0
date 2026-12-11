@@ -264,6 +264,87 @@
   color: #5c6168;
 }
 
+/* ---------- "Choose a template" ---------- */
+.templates {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid rgba(140, 198, 63, 0.3);
+  border-radius: 14px;
+  background: rgba(140, 198, 63, 0.04);
+}
+
+.templateGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.template {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: linear-gradient(160deg, #1a1b1d, #101112);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.template:hover {
+  border-color: rgba(140, 198, 63, 0.55);
+}
+
+.template:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.templateName {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+/* A new post: choosing the template, before the editor opens */
+.start {
+  width: min(860px, 100%);
+  margin: clamp(8px, 5vh, 56px) auto 0;
+}
+
+.start .templates {
+  gap: 14px;
+  padding: clamp(16px, 3vw, 28px);
+}
+
+.start .sectionTitle {
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+.start .hint {
+  font-size: var(--font-size-sm);
+}
+
+.start .template {
+  padding: 20px;
+}
+
+.start .templateName {
+  font-size: var(--font-size-md);
+}
+
+/* A template's instruction, on the block it's about */
+.templateHint {
+  color: #8b9198;
+  font-size: var(--font-size-xs);
+  font-style: italic;
+  line-height: 1.5;
+}
+
 /* ---------- Blocks ---------- */
 .blocks {
   display: grid;
