@@ -123,7 +123,6 @@ const earthellaReview: WorkReview = {
 // Each client's strip is a gradient in its brand colours (dark enough for the white name); a client
 // missing here gets FALLBACK_GRADIENT
 export const clientGradients: Record<string, string> = {
-  'The Decor Hut': 'linear-gradient(160deg, #7a4b2a, #2b1a10)',
   'House of Dirish': 'linear-gradient(160deg, #8a6a3c, #2a2016)',
   'Avinnyya Interior Design': 'linear-gradient(160deg, #6d5a7a, #221c28)',
   'SB Wears': 'linear-gradient(160deg, #3a5a8a, #141e2e)',
@@ -151,23 +150,6 @@ export const FALLBACK_GRADIENT = 'linear-gradient(160deg, #4a5a3a, #161a12)';
 // come) stays off the page until its links are added.
 export const workProjects: WorkProject[] = [
   // ---------- UGC & Insta Videos ----------
-  {
-    id: 'decor-hut-reels',
-    category: 'videos',
-    client: 'The Decor Hut',
-    title: 'Showroom reels',
-    media: [
-      short('zok4cC0mtlg', 'decor-hut-1', 'Decor Hut x BMU Marketing: inside the showroom'),
-      short('Fl79VYsyvWU', 'decor-hut-2', 'The finishing touch every home needs, at The Decor Hut'),
-    ],
-    review: {
-      quote:
-        'Every shot was well planned and the edits are crisp. Our showroom finally looks as good on screen as in person.',
-      name: 'Nanvitha VK',
-      role: 'Founder, The Decor Hut',
-    },
-    services: ['Shoot', 'Edit'],
-  },
   {
     id: 'house-of-dirish-reels',
     category: 'videos',
