@@ -108,6 +108,10 @@ const LUMEN = '/images/work/lumen'; // the Lumen Architects (design & build) con
 const LUMEN_SITE = 'https://architecture-beta-ruby.vercel.app/';
 const AUDITAHOLIC = '/images/work/auditaholic'; // the Auditaholic chartered accountants concept site
 const AUDITAHOLIC_SITE = 'https://ca-firm-rouge.vercel.app/';
+const SOLARIS = '/images/work/solaris'; // the Solaris home solar concept site
+const SOLARIS_SITE = 'https://solarenergy-1g4yfsoon-tusharas-projects-a8c6c2d2.vercel.app/';
+const NIRAVA = '/images/work/nirava'; // the Nirava Hotels & Resorts concept site
+const NIRAVA_SITE = 'https://hotels-resorts.vercel.app/';
 
 const EARTHELLA = '/images/work/earthella-nuts'; // logo and packaging posters
 const SHARAVATI = '/images/work/sharavati'; // logo and juice pouch posters
@@ -143,6 +147,8 @@ export const clientGradients: Record<string, string> = {
   Carrivo: 'linear-gradient(160deg, #4e6b55, #1f3328 55%, #0e1712)',
   'Lumen Architects': 'linear-gradient(160deg, #6b7a2a, #2a3014 55%, #12161f)',
   Auditaholic: 'linear-gradient(160deg, #6a4fd0, #2c2058 55%, #131120)',
+  Solaris: 'linear-gradient(160deg, #f0752a, #8a3a12 55%, #1a120c)',
+  'Nirava Hotels & Resorts': 'linear-gradient(160deg, #c9a24e, #6b4f24 55%, #1c1710)',
 };
 export const FALLBACK_GRADIENT = 'linear-gradient(160deg, #4a5a3a, #161a12)';
 
@@ -1016,5 +1022,93 @@ export const workProjects: WorkProject[] = [
       'Every service and the path to filing in one clear column, with booking a consultation never far from the thumb.',
     services: ['UI/UX', 'Mobile design'],
     link: AUDITAHOLIC_SITE,
+  },
+  {
+    id: 'solaris-website',
+    category: 'landing-pages',
+    client: 'Solaris',
+    title: 'Home solar website · Concept',
+    ratio: 16 / 10, // a browser window
+    media: [
+      {
+        image: `${SOLARIS}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'solarenergy-1g4yfsoon-tusharas-projects-a8c6c2d2.vercel.app',
+          pages: [{ path: '/', image: `${SOLARIS}/desktop-home.webp`, width: 1440, height: 5899 }],
+        },
+        alt: 'The Solaris website scrolling from its solar-roofed house hero through monitoring features, savings, a customer review, the products and the live energy dashboard',
+      },
+    ],
+    summary:
+      'A warm, bright site for home solar: panels, battery and live monitoring, with a dashboard visitors can try for themselves.',
+    services: ['Design', 'Development'],
+    link: SOLARIS_SITE,
+  },
+  {
+    id: 'solaris-mobile',
+    category: 'landing-pages',
+    client: 'Solaris',
+    title: 'Mobile solar experience · Concept',
+    ratio: 4 / 3, // three phones
+    media: [
+      {
+        image: `${SOLARIS}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'solarenergy-1g4yfsoon-tusharas-projects-a8c6c2d2.vercel.app',
+          pages: [{ path: '/', image: `${SOLARIS}/mobile-home.webp`, width: 600, height: 10972 }],
+        },
+        alt: 'The Solaris website on a phone, scrolling through monitoring features, savings, the products, the energy dashboard and getting a free solar plan',
+      },
+    ],
+    summary:
+      'Features, savings and the energy dashboard in one easy column, with a free solar plan a thumb away.',
+    services: ['UI/UX', 'Mobile design'],
+    link: SOLARIS_SITE,
+  },
+  {
+    id: 'nirava-website',
+    category: 'landing-pages',
+    client: 'Nirava Hotels & Resorts',
+    title: 'Luxury hotels website · Concept',
+    ratio: 16 / 10, // a browser window
+    media: [
+      {
+        image: `${NIRAVA}/desktop-cover.webp`,
+        tour: {
+          device: 'browser',
+          site: 'hotels-resorts.vercel.app',
+          pages: [{ path: '/', image: `${NIRAVA}/desktop-home.webp`, width: 1440, height: 6022 }],
+        },
+        alt: 'The Nirava Hotels & Resorts website scrolling from its booking app hero through popular stays, 21 destinations across India, the suites, FAQs, hotel experiences and a booking banner',
+      },
+    ],
+    summary:
+      'An elegant site for luxury stays across India: destinations, suites with nightly prices and a booking bar always to hand.',
+    services: ['Design', 'Development'],
+    link: NIRAVA_SITE,
+  },
+  {
+    id: 'nirava-mobile',
+    category: 'landing-pages',
+    client: 'Nirava Hotels & Resorts',
+    title: 'Mobile booking experience · Concept',
+    ratio: 4 / 3, // three phones
+    media: [
+      {
+        image: `${NIRAVA}/mobile-cover.webp`,
+        tour: {
+          device: 'phone',
+          site: 'hotels-resorts.vercel.app',
+          pages: [{ path: '/', image: `${NIRAVA}/mobile-home.webp`, width: 600, height: 11388 }],
+        },
+        alt: 'The Nirava Hotels & Resorts website on a phone, scrolling through the booking search, destinations, suites, FAQs and checking availability',
+      },
+    ],
+    summary:
+      'Search, destinations and suites in one easy column, with checking availability a thumb away.',
+    services: ['UI/UX', 'Mobile design'],
+    link: NIRAVA_SITE,
   },
 ];
