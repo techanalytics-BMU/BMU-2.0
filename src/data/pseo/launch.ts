@@ -19,6 +19,10 @@ export const launch: {
   serviceDubaiArea: Batch<DubaiAreaSlug>; // /[service]/dubai/[area], by area
   serviceMarket: Batch<MarketSlug>; // /[service]/[market] – Dubai and cities abroad
   industryLocality: Batch<LocalitySlug>; // /industries/[industry]/bengaluru/[area], by area
+  // On top of the batches above, for every location page (Bengaluru areas, cities, Dubai, abroad):
+  // 'all' – the batch decides alone; 'shown' – only the pages Google has already shown in search
+  // (src/data/pseo/shown.json, from `npm run search:shown`) stay open to Google
+  locationPages: 'all' | 'shown';
 } = {
   // Phase 1 of the sheet's plan (patterns 1, 2a, 3 and 5), plus the high-priority business types
   serviceHubs: true,
@@ -32,4 +36,9 @@ export const launch: {
   serviceMarket: 'all',
   // Industry pages for each Bangalore area (not in the sheet's plan) – published November 2026
   industryLocality: 'all',
+  // December 2026: Google had never shown 3,534 of the ~6,000 location pages in 90 days, and was
+  // leaving main service, industry and blog pages unvisited while it crawled them. So only the
+  // location pages it already shows stay open; the rest are noindex and out of the sitemap until
+  // the main pages are indexed and ranking. Widen again in batches, not all at once.
+  locationPages: 'shown',
 };

@@ -11,6 +11,7 @@ import { SERVICE_GROUP_SLUGS, serviceGroups, type ServiceGroupSlug } from '@/dat
 import { markets } from '@/data/pseo/markets';
 import { industries } from '@/data/pseo/industries';
 import { launch } from '@/data/pseo/launch';
+import shown from '@/data/pseo/shown.json';
 import { LOCALITY_PAGE_SLUGS, localities, type PagedLocalitySlug } from '@/data/pseo/localities';
 import { services } from '@/data/pseo/services';
 import {
@@ -76,6 +77,10 @@ export const isLocalIndustry = (slug: IndustrySlug) =>
 const inBatch = <T extends string>(batch: readonly T[] | 'all', slug: T) =>
   batch === 'all' || batch.includes(slug);
 
+// Location pages Google has already shown in search (see launch.locationPages)
+const shownPaths = new Set<string>(shown);
+const shownOrAll = (path: string) => launch.locationPages === 'all' || shownPaths.has(path);
+
 export const getCity = (slug: CitySlug): City => {
   const city = cities[slug];
   if (!city) throw new Error(`No profile for city "${slug}"`);
@@ -118,15 +123,17 @@ export const indexable = {
     inBatch(launch.serviceIndustry, industry),
   serviceBusiness: (_service: ServiceSlug, business: BusinessSlug) =>
     inBatch(launch.serviceBusiness, business),
-  serviceLocality: (_service: ServiceSlug, area: AreaSlug) => inBatch(launch.serviceLocality, area),
-  industryLocality: (_industry: IndustrySlug, area: AreaSlug) =>
-    inBatch(launch.industryLocality, area),
-  serviceCity: (_service: ServiceSlug, city: CitySlug) =>
-    launch.serviceCityTiers.includes(getCity(city).tier),
-  serviceMarket: (_service: ServiceSlug, market: MarketSlug) =>
-    inBatch(launch.serviceMarket, market),
-  serviceDubaiArea: (_service: ServiceSlug, area: DubaiAreaSlug) =>
-    inBatch(launch.serviceDubaiArea, area),
+  serviceLocality: (service: ServiceSlug, area: AreaSlug) =>
+    inBatch(launch.serviceLocality, area) && shownOrAll(paths.serviceLocality(service, area)),
+  industryLocality: (industry: IndustrySlug, area: AreaSlug) =>
+    inBatch(launch.industryLocality, area) && shownOrAll(paths.industryLocality(industry, area)),
+  serviceCity: (service: ServiceSlug, city: CitySlug) =>
+    launch.serviceCityTiers.includes(getCity(city).tier) &&
+    shownOrAll(paths.serviceCity(service, city)),
+  serviceMarket: (service: ServiceSlug, market: MarketSlug) =>
+    inBatch(launch.serviceMarket, market) && shownOrAll(paths.serviceMarket(service, market)),
+  serviceDubaiArea: (service: ServiceSlug, area: DubaiAreaSlug) =>
+    inBatch(launch.serviceDubaiArea, area) && shownOrAll(paths.serviceDubaiArea(service, area)),
 };
 
 // Internal links point only at indexable pages in production (no link equity spent on noindex

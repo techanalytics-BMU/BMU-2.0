@@ -8,6 +8,7 @@
     "start": "next start",
     "images:webp": "node scripts/convert-to-webp.mjs",
     "search:status": "node scripts/search-console.mjs",
+    "search:shown": "node scripts/search-console.mjs --days 90 --save-shown",
     "search:indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {

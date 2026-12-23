@@ -1047,28 +1047,35 @@ export const serviceLocality = (serviceSlug: ServiceSlug, areaSlug: AreaSlug): P
     });
   }
 
-  const nearLinks = keep(
-    near.map((n) => ({
-      label: `${service.title} in ${n.name}`,
-      href: paths.serviceLocality(serviceSlug, n.slug),
-      note: `About ${n.km} km away`,
-      live: indexable.serviceLocality(serviceSlug, n.slug),
-    }))
-  );
-  if (nearLinks.length) {
-    sections.push({
-      kind: 'links',
-      id: 'nearby',
-      eyebrow: 'Nearby',
-      heading: 'Areas next door',
-      links: nearLinks,
-    });
-  }
+  // The service's Bengaluru page comes first, named the way people search for it ("Google Ads agency
+  // in Bangalore"): it is the page meant to rank for the city, and every area page points to it.
+  // The area pages' own titles name only the area, so they don't compete with it.
+  sections.push({
+    kind: 'links',
+    id: 'nearby',
+    eyebrow: 'Nearby',
+    heading: `${service.title} across Bengaluru`,
+    links: [
+      {
+        label: `${upperFirst(service.agencyNoun)} in Bangalore`,
+        href: paths.serviceHub(serviceSlug),
+        note: 'Every area, one team',
+      },
+      ...keep(
+        near.map((n) => ({
+          label: `${service.title} in ${n.name}`,
+          href: paths.serviceLocality(serviceSlug, n.slug),
+          note: `About ${n.km} km away`,
+          live: indexable.serviceLocality(serviceSlug, n.slug),
+        }))
+      ),
+    ],
+  });
 
   const page = {
     kind: 'service-locality' as const,
     path: paths.serviceLocality(serviceSlug, areaSlug),
-    title: `${titleCase(service.agencyNoun)} in ${area.name}, ${BENGALURU} | ${site.name}`,
+    title: `${titleCase(service.agencyNoun)} in ${area.name}, Bengaluru | ${site.name}`,
     description: clip(
       `${upperFirst(service.agencyNoun)} in ${area.name}, Bengaluru – for ${area.businesses[0]} and other local businesses. ${service.summary}`
     ),
@@ -1189,28 +1196,33 @@ export const industryLocality = (
     },
   ];
 
-  const nearLinks = keep(
-    near.map((n) => ({
-      label: `${industry.marketingLabel} in ${n.name}`,
-      href: paths.industryLocality(industrySlug, n.slug),
-      note: `About ${n.km} km away`,
-      live: indexable.industryLocality(industrySlug, n.slug),
-    }))
-  );
-  if (nearLinks.length) {
-    sections.push({
-      kind: 'links',
-      id: 'nearby',
-      eyebrow: 'Nearby',
-      heading: 'Areas next door',
-      links: nearLinks,
-    });
-  }
+  // The industry's Bengaluru page first, as on the service area pages (see serviceLocality)
+  sections.push({
+    kind: 'links',
+    id: 'nearby',
+    eyebrow: 'Nearby',
+    heading: `${industry.marketingLabel} across Bengaluru`,
+    links: [
+      {
+        label: `${industry.marketingLabel} agency in Bangalore`,
+        href: paths.industryHub(industrySlug),
+        note: 'Every area, one team',
+      },
+      ...keep(
+        near.map((n) => ({
+          label: `${industry.marketingLabel} in ${n.name}`,
+          href: paths.industryLocality(industrySlug, n.slug),
+          note: `About ${n.km} km away`,
+          live: indexable.industryLocality(industrySlug, n.slug),
+        }))
+      ),
+    ],
+  });
 
   const page = {
     kind: 'industry-locality' as const,
     path: paths.industryLocality(industrySlug, areaSlug),
-    title: `${titleCase(industry.marketingLabel)} in ${area.name}, ${BENGALURU} | ${site.name}`,
+    title: `${titleCase(industry.marketingLabel)} in ${area.name}, Bengaluru | ${site.name}`,
     description: clip(
       `${industry.marketingLabel} in ${area.name}, Bengaluru. ${firstSentence(market[0])}`
     ),

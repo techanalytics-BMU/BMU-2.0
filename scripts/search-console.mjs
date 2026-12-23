@@ -1,10 +1,13 @@
 // Google Search Console status for the site – how its pages are doing on Google, as a plain-text
-// report (for the team, or for Claude to summarise when asked). Reads only; changes nothing.
+// report (for the team, or for Claude to summarise when asked). Reads only; changes nothing on
+// Google (--save-shown writes one file in the project – see below).
 //
 //   npm run search:status                 the last 28 days, against the 28 before
 //   npm run search:status -- --days 7     any number of days (Google keeps 16 months)
 //   npm run search:status -- --json       everything, as JSON
 //   npm run search:status -- --json --all  …with every page Google showed, not just the top 20
+//   npm run search:shown                  add the location pages Google showed in the last 90 days
+//                                         to src/data/pseo/shown.json (see launch.ts)
 //   npm run search:status -- --login      sign in with Google once (see "Sign in with Google" below)
 //
 // Two ways to connect, both read-only, both kept in .env.local (never committed):
@@ -354,6 +357,20 @@ const byPath = (rows = []) => {
 };
 const pages = byPath(pagesNow.rows).sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions);
 const previousPages = new Map(byPath(pagesBefore.rows).map((page) => [page.path, page]));
+
+// --save-shown (npm run search:shown): adds every location page Google showed in these days to
+// src/data/pseo/shown.json – the location pages that stay open to Google while launch.ts has
+// locationPages: 'shown'. It only adds: a page already on the list stays on it.
+if (args.includes('--save-shown')) {
+  const SHOWN_FILE = 'src/data/pseo/shown.json';
+  const LOCATION_KINDS = new Set(['Bengaluru areas', 'Cities (India & abroad)', 'Dubai & abroad']);
+  const known = existsSync(SHOWN_FILE) ? JSON.parse(readFileSync(SHOWN_FILE, 'utf8')) : [];
+  const found = pages.filter((page) => LOCATION_KINDS.has(page.kind)).map((page) => page.path);
+  const merged = [...new Set([...known, ...found])].sort();
+  writeFileSync(SHOWN_FILE, `${JSON.stringify(merged, null, 0).replace(/","/g, '",\n"')}\n`);
+  console.log(`${SHOWN_FILE}: ${merged.length} location pages (${merged.length - known.length} new, from ${from} → ${to})`);
+  process.exit(0);
+}
 
 const kinds = new Map();
 for (const page of pages) {
