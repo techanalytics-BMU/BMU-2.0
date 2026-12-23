@@ -1,7 +1,7 @@
 import type { TeamMembersContent } from '@/types/team';
 
-// The team, in display order – 5 a row on desktop (3 on phones): row 1 Branch Manager, HR & Finance,
-// SEO Analyst, Graphic Designer, Backend Developer; row 2 the developers and designers; then the rest,
+// The team, in display order – 5 a row on desktop (3 on phones): row 1 HR & Finance, SEO Analyst,
+// Graphic Designer, Backend Developer, then the developers and designers; then the rest,
 // with Harsha Vardhan last. `photo` is a portrait .webp in public/images/team/members/: a colour
 // cut-out with a transparent background, framed
 // to fit the photo area (lowest 60% of the pill) at 0.65 wide : 1 tall – shown black and white, in colour on hover.
@@ -12,13 +12,6 @@ export const teamMembers: TeamMembersContent = {
   description:
     'The specialists who plan, create and run your marketing – SEO, ads, social, video and web.',
   members: [
-    {
-      name: 'Yashas',
-      role: 'Branch Manager',
-      photo: '/images/team/members/team-members-yashas-pill.webp',
-      tone: 'mist',
-      funFact: 'Runs on calendar invites',
-    },
     {
       name: 'Prajna',
       role: 'HR & Finance',
